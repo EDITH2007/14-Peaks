@@ -218,6 +218,7 @@ export default function PeakExplorerScene({ selectedPeak, onSelectPeak }: PeakEx
             key={peak.id}
             peak={peak}
             isSelected={selectedPeak?.id === peak.id}
+            hasSelectedPeak={!!selectedPeak}
             onSelect={onSelectPeak}
           />
         ))}

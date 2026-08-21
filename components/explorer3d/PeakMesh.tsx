@@ -7,18 +7,23 @@ import * as THREE from "three";
 import { Peak } from "@/data/peaks";
 import { getSpatialCoords } from "./PeakExplorerScene";
 import { cn } from "@/lib/utils";
+import { getPeakWeather } from "@/lib/weather";
 
 interface PeakMeshProps {
   peak: Peak;
   isSelected: boolean;
+  hasSelectedPeak: boolean;
   onSelect: (peak: Peak) => void;
 }
 
-export default function PeakMesh({ peak, isSelected, onSelect }: PeakMeshProps) {
+export default function PeakMesh({ peak, isSelected, hasSelectedPeak, onSelect }: PeakMeshProps) {
   const groupRef = useRef<THREE.Group>(null);
   const ringRef = useRef<THREE.Mesh>(null);
   const beaconRef = useRef<THREE.Mesh>(null);
   const [isHovered, setIsHovered] = useState(false);
+
+  // Get current weather conditions for the peak
+  const weather = getPeakWeather(peak.id, peak.heightMeters);
 
   // Calculate coordinates based on normalization
   const [x, z] = getSpatialCoords(peak.location.coordinates.lat, peak.location.coordinates.lng);
@@ -213,25 +218,33 @@ export default function PeakMesh({ peak, isSelected, onSelect }: PeakMeshProps) 
       )}
 
       {/* 4. Floating Label using Drei HTML */}
-      <Html
-        position={[0, height + 0.5, 0]}
-        center
-        distanceFactor={18}
-        className="pointer-events-none select-none transition-all duration-300"
-      >
-        <div 
-          className={cn(
-            "px-2.5 py-1.5 rounded border font-sans tracking-widest text-[9px] uppercase whitespace-nowrap transition-all duration-500 shadow-xl",
-            isSelected
-              ? "bg-alpenglow-amber text-night-sky border-alpenglow-amber font-bold scale-110"
-              : isHovered
-                ? "bg-[#111827]/95 text-alpenglow-rose border-alpenglow-rose/50 scale-105"
-                : "bg-[#0B0F1A]/85 text-ice/40 border-white/5"
-          )}
+      {(!hasSelectedPeak || isSelected) && (
+        <Html
+          position={[0, height + 0.5, 0]}
+          center
+          distanceFactor={18}
+          zIndexRange={[10, 0]}
+          className="pointer-events-none select-none transition-all duration-300"
         >
-          {peak.name.split(" ")[0]} · {peak.heightMeters}m
-        </div>
-      </Html>
+          <div 
+            className={cn(
+              "px-2.5 py-1.5 rounded border font-sans tracking-widest text-[9px] uppercase whitespace-nowrap transition-all duration-500 shadow-xl flex flex-col items-center space-y-0.5",
+              isSelected
+                ? "bg-alpenglow-amber text-night-sky border-alpenglow-amber font-bold scale-110"
+                : isHovered
+                  ? "bg-[#111827]/95 text-alpenglow-rose border-alpenglow-rose/50 scale-105"
+                  : "bg-[#0B0F1A]/85 text-ice/40 border-white/5"
+            )}
+          >
+            <div>{peak.name.split(" ")[0]} · {peak.heightMeters}m</div>
+            <div className="flex items-center space-x-1 text-[7px] text-ice/60 border-t border-white/5 pt-0.5 w-full justify-center opacity-85 font-light">
+              <span>{weather.tempC}°C</span>
+              <span>•</span>
+              <span>{weather.condition}</span>
+            </div>
+          </div>
+        </Html>
+      )}
     </group>
   );
 }

@@ -2,10 +2,21 @@
 
 import { useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, MapPin, Compass, Trophy, Check, ArrowRightLeft } from "lucide-react";
+import { X, MapPin, Compass, Trophy, Check, ArrowRightLeft, Sun, Wind, Snowflake, Cloud, CloudSnow } from "lucide-react";
 import { Peak } from "@/data/peaks";
 import { formatHeight } from "@/lib/utils";
 import { EASE_CINEMATIC } from "@/lib/animations";
+import { getPeakWeather } from "@/lib/weather";
+
+// Dynamic Weather Icon helper component
+const WeatherIcon = ({ condition, className }: { condition: string; className?: string }) => {
+  const w = condition.toLowerCase();
+  if (w.includes("blizzard")) return <CloudSnow className={className} />;
+  if (w.includes("snow")) return <Snowflake className={className} />;
+  if (w.includes("fog")) return <Cloud className={className} />;
+  if (w.includes("wind") || w.includes("gale")) return <Wind className={className} />;
+  return <Sun className={className} />;
+};
 
 interface PeakDetailPanelProps {
   peak: Peak | null;
@@ -38,6 +49,8 @@ export default function PeakDetailPanel({ peak, onClose, onCompare }: PeakDetail
   }, [peak]);
 
   if (!peak) return null;
+
+  const weather = getPeakWeather(peak.id, peak.heightMeters);
 
   // SVG Gauge calculations
   // Difficulty gauge (1-5 scale)
@@ -181,6 +194,60 @@ export default function PeakDetailPanel({ peak, onClose, onCompare }: PeakDetail
               {/* Right Sidebar Area (Gauges & Ascent History - 2 cols) */}
               <div className="lg:col-span-2 space-y-10">
                 
+                {/* Summit Weather Station Widget */}
+                <div className="bg-white/[0.01] border border-white/5 p-6 rounded space-y-4 relative overflow-hidden">
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-[radial-gradient(circle,rgba(111,184,217,0.04)_0%,transparent_70%)] pointer-events-none" />
+
+                  <div className="flex items-center justify-between border-b border-white/5 pb-3">
+                    <h4 className="text-[10px] font-sans tracking-[0.2em] text-ice/40 uppercase font-medium">SUMMIT WEATHER STATION</h4>
+                    <span className="flex items-center space-x-1.5 text-[8px] bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded border border-emerald-500/20 uppercase tracking-widest font-sans font-bold">
+                      <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse" />
+                      <span>LIVE</span>
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-4">
+                      <div className="p-3 bg-white/[0.02] border border-white/10 rounded-lg text-alpenglow-amber">
+                        <WeatherIcon condition={weather.condition} className="w-8 h-8" />
+                      </div>
+                      <div>
+                        <div className="text-3xl font-bebas text-ice tracking-wider leading-none">
+                          {weather.tempC}°C <span className="text-sm text-ice/40 font-sans">/ {weather.tempF}°F</span>
+                        </div>
+                        <div className="text-xs text-ice/85 font-sans tracking-wide mt-1 uppercase font-medium">
+                          {weather.condition}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4 border-t border-white/5 pt-4 text-[10px] font-sans">
+                    <div className="space-y-1">
+                      <span className="text-ice/30 uppercase tracking-wider block">WIND SPEED</span>
+                      <span className="text-ice/80 font-medium font-mono">{weather.windSpeedKmH} km/h</span>
+                    </div>
+                    <div className="space-y-1">
+                      <span className="text-ice/30 uppercase tracking-wider block">WIND CHILL</span>
+                      <span className="text-ice/80 font-medium font-mono">{weather.feelsLikeC}°C</span>
+                    </div>
+                    <div className="space-y-1">
+                      <span className="text-ice/30 uppercase tracking-wider block">BAROMETRIC PRESSURE</span>
+                      <span className="text-ice/80 font-medium font-mono">{weather.pressureHPa} hPa</span>
+                    </div>
+                    <div className="space-y-1">
+                      <span className="text-ice/30 uppercase tracking-wider block">OXYGEN LEVEL</span>
+                      <span className="text-risk font-semibold uppercase">Thin Air (Death Zone)</span>
+                    </div>
+                  </div>
+
+                  <div className="border-t border-white/5 pt-3">
+                    <p className="text-[10px] text-ice/50 leading-relaxed font-sans font-light italic">
+                      {weather.statusDescription}
+                    </p>
+                  </div>
+                </div>
+
                 {/* SVG Radial gauges */}
                 <div className="grid grid-cols-2 gap-6 bg-white/[0.01] border border-white/5 p-6 rounded">
                   

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ArrowRight, Skull, ShieldCheck, AlertTriangle, Compass, Info } from "lucide-react";
 import { Peak } from "@/data/peaks";
 import { cn, formatHeight } from "@/lib/utils";
+import { getPeakWeather } from "@/lib/weather";
 
 interface PeakCardProps {
   peak: Peak;
@@ -13,6 +14,8 @@ interface PeakCardProps {
 export default function PeakCard({ peak, onSelect }: PeakCardProps) {
   const [rotateX, setRotateX] = useState(0);
   const [rotateY, setRotateY] = useState(0);
+
+  const weather = getPeakWeather(peak.id, peak.heightMeters);
 
   // 3D tilt-on-hover handler
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -780,12 +783,17 @@ export default function PeakCard({ peak, onSelect }: PeakCardProps) {
         className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0B0F1A] via-[#0B0F1A]/95 to-transparent pt-10 p-6 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end pointer-events-none z-20"
         style={{ transform: "translateZ(40px)" }}
       >
-        <p className={cn(
-          "text-[9px] font-sans tracking-widest uppercase mb-1",
-          peak.id === "annapurna" ? "text-risk" : "text-alpenglow-amber"
-        )}>
-          Notable Fact
-        </p>
+        <div className="flex justify-between items-center mb-1">
+          <p className={cn(
+            "text-[9px] font-sans tracking-widest uppercase",
+            peak.id === "annapurna" ? "text-risk" : "text-alpenglow-amber"
+          )}>
+            Notable Fact
+          </p>
+          <span className="text-[9px] font-sans text-ice/50 font-light">
+            Climate: {weather.tempC}°C · {weather.condition}
+          </span>
+        </div>
         <p className="text-xs text-ice/85 leading-relaxed font-sans font-light">
           {peak.notableFacts[0]}
         </p>

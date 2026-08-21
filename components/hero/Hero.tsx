@@ -61,12 +61,30 @@ export default function Hero() {
 
     // Particle class
     class SnowParticle {
-      x = Math.random() * width;
-      y = Math.random() * height;
-      size = Math.random() * 1.5 + 0.5;
-      speedX = Math.random() * 2 + 1.5; // Wind blowing rightwards
-      speedY = Math.random() * 1 + 0.5;  // Drifting down
-      opacity = Math.random() * 0.5 + 0.2;
+      x: number;
+      y: number;
+      size: number;
+      speedX: number;
+      speedY: number;
+      opacity: number;
+      color: string;
+
+      constructor() {
+        this.x = Math.random() * width;
+        this.y = Math.random() * height;
+        // Make particles larger (1.0px to 4.5px) for a more pronounced snowfall effect
+        this.size = Math.random() * 3.5 + 1.0;
+        // speed depends on size to simulate parallax depth (larger/closer falls faster)
+        this.speedX = (Math.random() * 1.5 + 0.5) * (this.size * 0.4); // Wind blowing rightwards
+        this.speedY = (Math.random() * 1.2 + 0.8) * (this.size * 0.5); // Drifting down
+        this.opacity = Math.random() * 0.4 + 0.3;
+
+        // Blend glacier blue and alpenglow rose/gold into snow dust
+        const isWarm = Math.random() > 0.6;
+        this.color = isWarm 
+          ? `rgba(217, 122, 108, ${this.opacity})` // alpenglow rose
+          : `rgba(244, 247, 250, ${this.opacity})`; // ice white
+      }
 
       update() {
         this.x += this.speedX;
@@ -87,17 +105,13 @@ export default function Hero() {
         if (!ctx) return;
         ctx.beginPath();
         ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-        // Blend glacier blue and alpenglow rose/gold into snow dust
-        const isWarm = Math.random() > 0.6;
-        ctx.fillStyle = isWarm 
-          ? `rgba(217, 122, 108, ${this.opacity})` // alpenglow rose
-          : `rgba(244, 247, 250, ${this.opacity})`; // ice white
+        ctx.fillStyle = this.color;
         ctx.fill();
       }
     }
 
     const particles: SnowParticle[] = [];
-    const particleCount = Math.min(Math.floor(width / 12), 120); // Scale count with screen size
+    const particleCount = Math.min(Math.floor(width / 10), 160); // Scale count with screen size
     for (let i = 0; i < particleCount; i++) {
       particles.push(new SnowParticle());
     }
@@ -106,36 +120,7 @@ export default function Hero() {
     const draw = () => {
       ctx.clearRect(0, 0, width, height);
 
-      // Render static gradient background in Canvas for performance
-      const grad = ctx.createRadialGradient(
-        width / 2,
-        height / 2,
-        10,
-        width / 2,
-        height / 2,
-        Math.max(width, height)
-      );
-      grad.addColorStop(0, "#101625"); // Deep navy blue-violet
-      grad.addColorStop(0.5, "#0B0F1A"); // Deep night sky
-      grad.addColorStop(1, "#070a12");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, width, height);
-
-      // Subtle warm sun-ray spotlight background
-      const sunSpot = ctx.createRadialGradient(
-        width * 0.8,
-        height * 0.2,
-        50,
-        width * 0.8,
-        height * 0.2,
-        500
-      );
-      sunSpot.addColorStop(0, "rgba(232, 167, 92, 0.04)"); // alpenglow amber
-      sunSpot.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = sunSpot;
-      ctx.fillRect(0, 0, width, height);
-
-      // Update and draw particles
+      // Update and draw particles over the transparent canvas overlay
       particles.forEach((p) => {
         p.update();
         p.draw();
@@ -179,8 +164,21 @@ export default function Hero() {
 
   return (
     <section id="hero" className="relative w-full h-screen overflow-hidden flex flex-col justify-between">
-      {/* Background Canvas */}
-      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full object-cover" />
+      {/* Background Image */}
+      <img
+        src="/images/hero-bg.png"
+        alt="Cinematic Mountains Background"
+        className="absolute inset-0 w-full h-full object-cover select-none pointer-events-none"
+      />
+
+      {/* Cinematic Gradient Overlays to preserve text readability */}
+      {/* Left to right dark wash for the left-aligned hero copy */}
+      <div className="absolute inset-0 bg-gradient-to-r from-night-sky via-night-sky/70 to-transparent opacity-95 pointer-events-none" />
+      {/* Bottom to top gradient wash for the ticker and scroll cue readability */}
+      <div className="absolute inset-0 bg-gradient-to-t from-night-sky via-night-sky/40 to-transparent opacity-90 pointer-events-none" />
+
+      {/* Background Canvas (Drifting snowflakes) */}
+      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full object-cover pointer-events-none" />
 
       {/* Film Grain & Vignette layer */}
       <div className="absolute inset-0 bg-radial-vignette opacity-60 pointer-events-none" />

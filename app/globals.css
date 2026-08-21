@@ -108,3 +108,9 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Hero background radial vignette */
+.bg-radial-vignette {
+  background: radial-gradient(circle at center, rgba(11, 15, 26, 0.15) 0%, rgba(11, 15, 26, 0.8) 100%);
+}
+
