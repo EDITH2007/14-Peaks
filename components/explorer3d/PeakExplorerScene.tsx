@@ -147,8 +147,17 @@ export default function PeakExplorerScene({ selectedPeak, onSelectPeak }: PeakEx
           if (e.target === e.currentTarget) onSelectPeak(null);
         }}
       >
+        {/* Atmospheric depth fog */}
+        <fog attach="fog" args={["#0B0F1A", 15, 38]} />
+
         {/* Ambient base glow */}
-        <ambientLight intensity={0.25} color="#0F1424" />
+        <ambientLight intensity={0.3} color="#151b2e" />
+
+        {/* Hemisphere light for natural sky/ground reflection blend */}
+        <hemisphereLight 
+          args={["#6FB8D9", "#0B0F1A", 0.5]} 
+          position={[0, 20, 0]} 
+        />
 
         {/* Directional Sunset Warm light (Alpenglow golden highlight) */}
         <directionalLight 
@@ -163,6 +172,28 @@ export default function PeakExplorerScene({ selectedPeak, onSelectPeak }: PeakEx
           intensity={0.9} 
           color="#6FB8D9" 
         />
+
+        {/* Stylized topographic mapping grid at sea level */}
+        <gridHelper 
+          args={[36, 36, "#2E6E8E", "#141c2c"]} 
+          position={[0, -0.01, 0]}
+          opacity={0.2}
+          transparent={true}
+        />
+
+        {/* Concentric geospatial mapping rings (radar grid) */}
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]}>
+          <ringGeometry args={[6, 6.04, 64]} />
+          <meshBasicMaterial color="#2E6E8E" opacity={0.15} transparent={true} side={THREE.DoubleSide} />
+        </mesh>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]}>
+          <ringGeometry args={[12, 12.04, 64]} />
+          <meshBasicMaterial color="#6FB8D9" opacity={0.1} transparent={true} side={THREE.DoubleSide} />
+        </mesh>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]}>
+          <ringGeometry args={[18, 18.04, 64]} />
+          <meshBasicMaterial color="#2E6E8E" opacity={0.06} transparent={true} side={THREE.DoubleSide} />
+        </mesh>
 
         {/* Dynamic camera lerp controller */}
         <CameraController selectedPeak={selectedPeak} controlsRef={controlsRef} />

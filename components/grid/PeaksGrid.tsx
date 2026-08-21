@@ -40,9 +40,26 @@ export default function PeaksGrid({ onSelectPeak }: PeaksGridProps) {
   }, [search, selectedCountry]);
 
   const getGridSpan = (rank: number) => {
-    if (rank === 1) return "lg:col-span-2 lg:row-span-2";
-    if (rank === 2) return "lg:col-span-2";
-    return "lg:col-span-1";
+    switch (rank) {
+      case 1: // Everest (2x2)
+        return "lg:col-span-2 lg:row-span-2 md:col-span-2 md:row-span-2 col-span-1";
+      case 2: // K2 (2x1)
+        return "lg:col-span-2 lg:row-span-1 md:col-span-2 col-span-1";
+      case 5: // Makalu (1x2)
+        return "lg:col-span-1 lg:row-span-2 md:col-span-1 md:row-span-2 col-span-1";
+      case 7: // Dhaulagiri I (2x1)
+        return "lg:col-span-2 lg:row-span-1 md:col-span-2 col-span-1";
+      case 9: // Nanga Parbat (1x2)
+        return "lg:col-span-1 lg:row-span-2 md:col-span-1 md:row-span-2 col-span-1";
+      case 11: // Gasherbrum I (2x1)
+        return "lg:col-span-2 lg:row-span-1 md:col-span-2 col-span-1";
+      case 13: // Gasherbrum II (2x1)
+        return "lg:col-span-2 lg:row-span-1 md:col-span-2 col-span-1";
+      case 14: // Shishapangma (2x1)
+        return "lg:col-span-2 lg:row-span-1 md:col-span-2 col-span-1";
+      default: // 3, 4, 6, 8, 10, 12 (1x1)
+        return "lg:col-span-1 lg:row-span-1 md:col-span-1 col-span-1";
+    }
   };
 
   return (
@@ -102,7 +119,7 @@ export default function PeaksGrid({ onSelectPeak }: PeaksGridProps) {
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-10%" }}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 auto-rows-[260px]"
         >
           <AnimatePresence mode="popLayout">
             {filteredPeaks.map((peak) => (

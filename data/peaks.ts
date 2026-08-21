@@ -25,6 +25,7 @@ export interface Peak {
   climbingSeason: string;
   notableFacts: string[];          // 3-5 bullet facts
   heroImageQuery: string;          // descriptive search term for placeholder image
+  imageUrl: string;                // background image URL
 }
 
 export const peaks: Peak[] = [
@@ -62,7 +63,8 @@ export const peaks: Peak[] = [
       "The first successful summit without bottled oxygen was achieved by Reinhold Messner and Peter Habeler in 1978.",
       "The mountain is named after Sir George Everest, a British Surveyor General of India."
     ],
-    heroImageQuery: "mount everest peak sunset"
+    heroImageQuery: "mount everest peak sunset",
+    imageUrl: "https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&q=80&w=600"
   },
   {
     id: "k2",
@@ -109,7 +111,8 @@ export const peaks: Peak[] = [
       "For every four people who reach the summit of K2, approximately one dies trying.",
       "The name 'K2' comes from the Great Trigonometrical Survey of India, where it was the second peak surveyed in the Karakoram range."
     ],
-    heroImageQuery: "k2 mountain Karakoram"
+    heroImageQuery: "k2 mountain Karakoram",
+    imageUrl: "https://images.unsplash.com/photo-1589182373726-e4f658ab50f0?auto=format&fit=crop&q=80&w=600"
   },
   {
     id: "kangchenjunga",
@@ -145,7 +148,8 @@ export const peaks: Peak[] = [
       "It has a reputation for extremely cold temperatures, fierce winds, and high avalanche rates.",
       "Until 1852, Kangchenjunga was assumed to be the highest mountain in the world before surveys proved otherwise."
     ],
-    heroImageQuery: "kangchenjunga mountain"
+    heroImageQuery: "kangchenjunga mountain",
+    imageUrl: "https://images.unsplash.com/photo-1605649487212-47bdab064df7?auto=format&fit=crop&q=80&w=600"
   },
   {
     id: "lhotse",
@@ -180,7 +184,8 @@ export const peaks: Peak[] = [
       "The standard climbing route shares the Everest route up to the Geneva Spur before branching off.",
       "Its South Face is a massive vertical barrier that defeated many legendary climbers before being scaled."
     ],
-    heroImageQuery: "lhotse mountain south face"
+    heroImageQuery: "lhotse mountain south face",
+    imageUrl: "https://images.unsplash.com/photo-1627894483216-2138af692e32?auto=format&fit=crop&q=80&w=600"
   },
   {
     id: "makalu",
@@ -215,7 +220,8 @@ export const peaks: Peak[] = [
       "Its name comes from the Sanskrit 'Maha Kala', which represents Shiva and means the 'Great Black' or 'Big Death'.",
       "The Makalu-Barun Valley below the peak is a pristine wilderness sanctuary holding some of Nepal's rarest flora and fauna."
     ],
-    heroImageQuery: "makalu mountain pyramid"
+    heroImageQuery: "makalu mountain pyramid",
+    imageUrl: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&q=80&w=600"
   },
   {
     id: "cho-oyu",
@@ -250,7 +256,8 @@ export const peaks: Peak[] = [
       "Just a few miles from the peak lies Nangpa La, a glaciated pass used as a trading route between Sherpas and Tibetans.",
       "The translation of Cho Oyu in Tibetan is 'Turquoise Goddess'."
     ],
-    heroImageQuery: "cho oyu mountain"
+    heroImageQuery: "cho oyu mountain",
+    imageUrl: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&q=80&w=600"
   },
   {
     id: "dhaulagiri",
@@ -285,7 +292,8 @@ export const peaks: Peak[] = [
       "It was thought to be the highest mountain in the world from 1808 to 1848 by Western surveyors.",
       "The Kali Gandaki Gorge separating Dhaulagiri from Annapurna is the deepest gorge in the world."
     ],
-    heroImageQuery: "dhaulagiri mountain white peak"
+    heroImageQuery: "dhaulagiri mountain white peak",
+    imageUrl: "https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&q=80&w=600"
   },
   {
     id: "manaslu",
@@ -320,7 +328,8 @@ export const peaks: Peak[] = [
       "In 2021, drone photography and climbing surveys confirmed that most historical summits stopped at a false peak just below the true pinnacle.",
       "It is surrounded by a scenic circumnavigation trekking route that is a popular alternative to the Annapurna Circuit."
     ],
-    heroImageQuery: "manaslu mountain peak"
+    heroImageQuery: "manaslu mountain peak",
+    imageUrl: "https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&q=80&w=600"
   },
   {
     id: "nanga-parbat",
@@ -355,7 +364,8 @@ export const peaks: Peak[] = [
       "Hermann Buhl made the first ascent solo and without oxygen—the only climber to do so on an 8,000er first ascent.",
       "The Rupal Face is considered one of the ultimate tests of modern alpine mountaineering."
     ],
-    heroImageQuery: "nanga parbat mountain rupal face"
+    heroImageQuery: "nanga parbat mountain rupal face",
+    imageUrl: "https://images.unsplash.com/photo-1549880338-65ddcdfd017b?auto=format&fit=crop&q=80&w=600"
   },
   {
     id: "annapurna",
@@ -390,7 +400,8 @@ export const peaks: Peak[] = [
       "Maurice Herzog and Louis Lachenal suffered severe frostbite on their descent, leading to the amputation of all their toes and fingers.",
       "The name Annapurna is Sanskrit for 'Giver of Food and Nourishment', commonly translated as the Goddess of the Harvests."
     ],
-    heroImageQuery: "annapurna mountain peak"
+    heroImageQuery: "annapurna mountain peak",
+    imageUrl: "https://images.unsplash.com/photo-1535223289827-42f1e9919769?auto=format&fit=crop&q=80&w=600"
   },
   {
     id: "gasherbrum-i",
@@ -425,7 +436,8 @@ export const peaks: Peak[] = [
       "It was designated 'K5' by surveys, being the 5th peak of the Karakoram range to be measured.",
       "The first alpine-style ascent of an 8,000m peak occurred here by Reinhold Messner and Peter Habeler in 1975."
     ],
-    heroImageQuery: "gasherbrum mountain hidden peak"
+    heroImageQuery: "gasherbrum mountain hidden peak",
+    imageUrl: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&q=80&w=600"
   },
   {
     id: "broad-peak",
@@ -460,7 +472,8 @@ export const peaks: Peak[] = [
       "The legendary Austrian mountaineer Hermann Buhl summited Broad Peak and then died just weeks later on nearby Chogolisa.",
       "The crossing from the fore-summit to the true summit is a notorious knife-edge snow ridge that is highly exposed."
     ],
-    heroImageQuery: "broad peak Karakoram"
+    heroImageQuery: "broad peak Karakoram",
+    imageUrl: "https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?auto=format&fit=crop&q=80&w=600"
   },
   {
     id: "gasherbrum-ii",
@@ -495,7 +508,8 @@ export const peaks: Peak[] = [
       "A historic winter ascent in 2011 was documented in the award-winning mountaineering film 'Cold'.",
       "It was designated 'K4' by early cartographers of the Karakoram range."
     ],
-    heroImageQuery: "gasherbrum ii pyramid"
+    heroImageQuery: "gasherbrum ii pyramid",
+    imageUrl: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&q=80&w=600"
   },
   {
     id: "shishapangma",
@@ -530,6 +544,7 @@ export const peaks: Peak[] = [
       "The Tibetan name 'Shisha Pangma' translates to 'Crest Above the Grassy Plains'.",
       "The crossing between the central summit (which most climbers reach) and the true summit is extremely narrow, steep, and prone to avalanches."
     ],
-    heroImageQuery: "shishapangma mountain tibet"
+    heroImageQuery: "shishapangma mountain tibet",
+    imageUrl: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&q=80&w=600"
   }
 ];
