@@ -228,11 +228,11 @@ export default function PeakExplorerScene({ selectedPeak, onSelectPeak }: PeakEx
       </Canvas>
 
       {/* Floating Interactive Controls Layer */}
-      <div className="absolute top-6 left-6 z-10 space-y-2 pointer-events-none">
-        <div className="bg-night-surface/90 border border-white/5 p-4 rounded-lg backdrop-blur-md max-w-xs space-y-1">
-          <span className="text-[9px] font-sans tracking-widest text-alpenglow-rose uppercase font-medium">3D INTERACTIVE EXPLORER</span>
-          <h4 className="font-bebas text-lg tracking-wider text-ice uppercase">Himalayan Ridge Profile</h4>
-          <p className="text-[10px] text-ice/40 leading-relaxed font-sans font-light">
+      <div className="absolute top-4 left-4 z-10 space-y-2 pointer-events-none max-w-[200px] sm:max-w-xs">
+        <div className="bg-night-surface/90 border border-white/5 p-3 rounded-lg backdrop-blur-md space-y-0.5">
+          <span className="text-[8px] sm:text-[9px] font-sans tracking-widest text-alpenglow-rose uppercase font-medium">3D EXPLORER</span>
+          <h4 className="font-bebas text-sm sm:text-lg tracking-wider text-ice uppercase">Himalayan Ridge</h4>
+          <p className="text-[10px] text-ice/40 leading-relaxed font-sans font-light hidden sm:block">
             Left click + drag to orbit. Right click + drag to pan. Scroll to zoom. Click any peak to inspect historical archives.
           </p>
         </div>
@@ -242,7 +242,7 @@ export default function PeakExplorerScene({ selectedPeak, onSelectPeak }: PeakEx
       {selectedPeak && (
         <button
           onClick={handleReset}
-          className="absolute top-6 right-6 z-10 px-4 py-2 border border-white/10 hover:border-alpenglow-amber/50 bg-night-surface/90 hover:bg-night-surface text-[10px] font-sans tracking-widest text-ice uppercase rounded backdrop-blur-md flex items-center space-x-2 transition-all duration-300 pointer-events-auto"
+          className="absolute top-4 right-4 z-10 px-2.5 py-1.5 sm:px-4 sm:py-2 border border-white/10 hover:border-alpenglow-amber/50 bg-night-surface/90 hover:bg-night-surface text-[9px] sm:text-[10px] font-sans tracking-widest text-ice uppercase rounded backdrop-blur-md flex items-center space-x-1.5 sm:space-x-2 transition-all duration-300 pointer-events-auto"
         >
           <RefreshCw className="w-3.5 h-3.5" />
           <span>Reset Camera</span>

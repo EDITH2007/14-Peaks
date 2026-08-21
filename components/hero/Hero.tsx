@@ -205,7 +205,7 @@ export default function Hero() {
           {/* Main Cinematic Headline */}
           <motion.h1 
             variants={textRow}
-            className="font-bebas text-5xl md:text-8xl tracking-wider leading-[1.05] text-ice"
+            className="font-bebas text-4xl sm:text-6xl md:text-8xl tracking-wider leading-[1.05] text-ice"
           >
             14 PEAKS.<br />
             ONE PLANET.<br />
@@ -231,7 +231,7 @@ export default function Hero() {
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 2.5, duration: 1.0, ease: EASE_CINEMATIC }}
-            className="flex items-center space-x-12"
+            className="flex flex-wrap items-center gap-x-6 gap-y-4 md:space-x-12 md:gap-y-0"
           >
             <div className="space-y-1">
               <p className="text-[10px] font-sans tracking-widest text-ice/40 uppercase">SUMMITS</p>
@@ -239,14 +239,14 @@ export default function Hero() {
                 <CountUp end={14} />
               </p>
             </div>
-            <div className="w-[1px] h-8 bg-white/10" />
+            <div className="hidden md:block w-[1px] h-8 bg-white/10" />
             <div className="space-y-1">
               <p className="text-[10px] font-sans tracking-widest text-ice/40 uppercase">ALTITUDE APEX</p>
               <p className="text-2xl font-bebas tracking-wide text-ice">
                 <CountUp end={8848} suffix="m" />
               </p>
             </div>
-            <div className="w-[1px] h-8 bg-white/10" />
+            <div className="hidden md:block w-[1px] h-8 bg-white/10" />
             <div className="space-y-1">
               <p className="text-[10px] font-sans tracking-widest text-ice/40 uppercase">SPANNING COUNTRIES</p>
               <p className="text-2xl font-bebas tracking-wide text-ice">

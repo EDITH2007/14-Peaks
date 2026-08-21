@@ -110,7 +110,7 @@ export default function PeakDetailPanel({ peak, onClose, onCompare }: PeakDetail
           </button>
 
           {/* Scrollable Container */}
-          <div className="flex-grow overflow-y-auto no-scrollbar p-8 md:p-12 space-y-12">
+          <div className="flex-grow overflow-y-auto no-scrollbar p-5 sm:p-8 md:p-12 space-y-12">
             
             {/* Header Block */}
             <div className="space-y-4 pt-8">
@@ -118,7 +118,7 @@ export default function PeakDetailPanel({ peak, onClose, onCompare }: PeakDetail
                 <MapPin className="w-3.5 h-3.5 text-alpenglow-rose" />
                 <span>{peak.rangeName} · {peak.location.countries.join(" & ")}</span>
               </div>
-              <h1 className="font-bebas text-5xl md:text-7xl tracking-wider text-ice uppercase leading-none">
+              <h1 className="font-bebas text-4xl sm:text-5xl md:text-7xl tracking-wider text-ice uppercase leading-none">
                 {peak.name}
               </h1>
               {peak.nickname && (
