@@ -153,21 +153,20 @@ export default function HeightComparisonTool({
                   <div
                     key={peak.id}
                     onClick={() => selectPeakForCompare(peak.id)}
-                    className="group flex flex-col items-center flex-1 mx-0.5 md:mx-1 cursor-pointer"
+                    className="group flex flex-col items-center justify-end h-full flex-1 mx-0.5 md:mx-1 cursor-pointer relative"
                   >
-                    {/* Tooltip on hover */}
-                    <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 absolute -translate-y-12 bg-night-surface border border-white/10 px-2 py-1 rounded text-[10px] text-ice tracking-wider whitespace-nowrap z-30 pointer-events-none">
-                      {peak.name}: {peak.heightMeters}m
-                    </div>
-
                     {/* Bar graphic */}
                     <div 
                       className="w-full rounded-t transition-all duration-500 relative"
                       style={{
-                        height: `${heightPercent}%`,
-                        maxHeight: "100%",
+                        height: `calc(${heightPercent}% - 28px)`,
                       }}
                     >
+                      {/* Tooltip on hover */}
+                      <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 absolute -top-10 left-1/2 -translate-x-1/2 bg-night-surface border border-white/10 px-2 py-1 rounded text-[10px] text-ice tracking-wider whitespace-nowrap z-30 pointer-events-none">
+                        {peak.name}: {peak.heightMeters}m
+                      </div>
+
                       {/* Bar Fill Gradient */}
                       <div 
                         className={cn(
@@ -184,13 +183,15 @@ export default function HeightComparisonTool({
                       )}
                     </div>
 
-                    {/* Label */}
-                    <span className={cn(
-                      "text-[9px] font-sans tracking-widest mt-2 origin-left rotate-45 md:rotate-0 text-center block max-w-full truncate",
-                      isCompared ? "text-alpenglow-amber font-bold" : isActive ? "text-ice" : "text-ice/30"
-                    )}>
-                      {peak.name.split(" ")[0]}
-                    </span>
+                    {/* Label Wrapper */}
+                    <div className="h-7 w-full flex items-center justify-center shrink-0">
+                      <span className={cn(
+                        "text-[9px] font-sans tracking-widest origin-left rotate-45 md:rotate-0 text-center block max-w-full truncate",
+                        isCompared ? "text-alpenglow-amber font-bold" : isActive ? "text-ice" : "text-ice/30"
+                      )}>
+                        {peak.name.split(" ")[0]}
+                      </span>
+                    </div>
                   </div>
                 );
               })}
