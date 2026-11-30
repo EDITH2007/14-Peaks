@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { EASE_CINEMATIC } from "@/lib/animations";
+import HeroMountains from "./HeroMountains";
 
 // Micro-counter utility
 function CountUp({ end, duration = 1500, suffix = "" }: { end: number; duration?: number; suffix?: string }) {
@@ -164,12 +165,8 @@ export default function Hero() {
 
   return (
     <section id="hero" className="relative w-full h-screen overflow-hidden flex flex-col justify-between">
-      {/* Background Image */}
-      <img
-        src="/images/hero-bg.png"
-        alt="Cinematic Mountains Background"
-        className="absolute inset-0 w-full h-full object-cover select-none pointer-events-none"
-      />
+      {/* Live Cinematic 3D Mountain Range */}
+      <HeroMountains />
 
       {/* Cinematic Gradient Overlays to preserve text readability */}
       {/* Left to right dark wash for the left-aligned hero copy */}
