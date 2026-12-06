@@ -40,7 +40,7 @@ function SummitAtlasContent() {
   const [shouldLoadExplorer, setShouldLoadExplorer] = useState<boolean>(false);
   const [isExplorerVisible, setIsExplorerVisible] = useState<boolean>(false);
 
-  // Synchronize state with URL parameters for deep-linking
+  // Synchronize state with URL parameters for deep-linking & browser back navigation
   useEffect(() => {
     const peakSlug = searchParams?.get("peak");
     if (peakSlug) {
@@ -49,8 +49,30 @@ function SummitAtlasContent() {
         setSelectedPeak(found);
         setShouldLoadExplorer(true);
       }
+    } else {
+      setSelectedPeak(null);
     }
   }, [searchParams]);
+
+  // Ensure mobile/desktop hardware back button closes the peak detail panel
+  useEffect(() => {
+    const handlePopState = () => {
+      const params = new URLSearchParams(window.location.search);
+      const peakSlug = params.get("peak");
+      if (peakSlug) {
+        const found = peaks.find((p) => p.id === peakSlug);
+        setSelectedPeak(found ?? null);
+        if (found) {
+          setShouldLoadExplorer(true);
+        }
+      } else {
+        setSelectedPeak(null);
+      }
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
 
   // Defer mounting the heavy R3F + DEM 3D Explorer until scrolled into view (or deep-linked)
   useEffect(() => {
@@ -84,6 +106,7 @@ function SummitAtlasContent() {
 
   // Handle peak selection & update URL query parameters without full page refreshes
   const handleSelectPeak = (peak: Peak | null) => {
+    const wasSelected = selectedPeak !== null;
     setSelectedPeak(peak);
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
@@ -95,7 +118,16 @@ function SummitAtlasContent() {
       const newUrl = params.toString()
         ? `${window.location.pathname}?${params.toString()}`
         : window.location.pathname;
-      window.history.pushState({ path: newUrl }, "", newUrl);
+
+      if (peak && !wasSelected) {
+        window.history.pushState({ peakModal: true, path: newUrl }, "", newUrl);
+      } else {
+        window.history.replaceState(
+          peak ? { peakModal: true, path: newUrl } : null,
+          "",
+          newUrl
+        );
+      }
     }
   };
 

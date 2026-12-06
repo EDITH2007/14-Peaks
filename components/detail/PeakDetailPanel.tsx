@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { X, MapPin, Compass, Trophy, Check, ArrowRightLeft, Sun, Wind, Snowflake, Cloud, CloudSnow } from "lucide-react";
+import { createPortal } from "react-dom";
+import { motion } from "framer-motion";
+import { ArrowLeft, X, MapPin, Compass, Trophy, Check, ArrowRightLeft, Sun, Wind, Snowflake, Cloud, CloudSnow } from "lucide-react";
 import { Peak } from "@/data/peaks";
 import { formatHeight } from "@/lib/utils";
 import { EASE_CINEMATIC } from "@/lib/animations";
@@ -72,45 +73,65 @@ export default function PeakDetailPanel({ peak, onClose, onCompare }: PeakDetail
     }, 100);
   };
 
-  return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex justify-end">
+  const content = (
+    <div className="fixed inset-0 z-[60] flex justify-end">
 
-        {/* Backdrop overlay */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={onClose}
-          className="absolute inset-0 bg-[#070a12]/80 backdrop-blur-md cursor-pointer"
-        />
+      {/* Backdrop overlay */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        onClick={onClose}
+        className="absolute inset-0 bg-[#070a12]/80 backdrop-blur-md cursor-pointer"
+      />
 
-        {/* Sliding Panel */}
-        <motion.div
-          ref={panelRef}
-          initial={{ x: "100%" }}
-          animate={{ x: 0 }}
-          exit={{ x: "100%" }}
-          transition={{ duration: 0.8, ease: EASE_CINEMATIC }}
-          className="relative w-full max-w-4xl h-[100dvh] bg-[#0F1424] border-l border-white/5 shadow-2xl flex flex-col z-10 overflow-hidden"
-        >
-          {/* Glowing gradient side border */}
-          <div className="absolute top-0 bottom-0 left-0 w-[1px] bg-gradient-to-b from-alpenglow-rose/50 via-alpenglow-amber/20 to-transparent pointer-events-none" />
+      {/* Sliding Panel */}
+      <motion.div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${peak.name} details`}
+        initial={{ x: "100%" }}
+        animate={{ x: 0 }}
+        exit={{ x: "100%" }}
+        transition={{ duration: 0.8, ease: EASE_CINEMATIC }}
+        className="relative w-full max-w-4xl h-[100dvh] bg-[#0F1424] border-l border-white/5 shadow-2xl flex flex-col z-10 overflow-hidden"
+      >
+        {/* Glowing gradient side border */}
+        <div className="absolute top-0 bottom-0 left-0 w-[1px] bg-gradient-to-b from-alpenglow-rose/50 via-alpenglow-amber/20 to-transparent pointer-events-none" />
 
-          {/* Floating close button */}
+        {/* Sticky Top Bar with Back & Close Controls (Desktop + Mobile) */}
+        <div className="shrink-0 flex items-center justify-between gap-3 px-4 sm:px-8 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] border-b border-white/10 bg-[#0F1424]/95 backdrop-blur-md z-30">
           <button
+            type="button"
             onClick={onClose}
-            aria-label="Close peak details"
-            className="absolute top-4 right-4 sm:top-6 sm:right-6 w-10 h-10 flex items-center justify-center rounded-full border border-white/15 hover:border-alpenglow-amber hover:text-alpenglow-amber bg-[#0F1424]/90 backdrop-blur-md transition-colors focus:outline-none z-30 touch-manipulation"
+            aria-label="Back to main page"
+            className="group inline-flex items-center gap-2 px-3.5 py-2 min-h-[44px] rounded-full border border-white/15 hover:border-alpenglow-amber/70 bg-white/[0.03] hover:bg-white/[0.08] text-xs font-sans tracking-[0.18em] uppercase text-ice/90 hover:text-alpenglow-amber transition-all duration-300 focus:outline-none touch-manipulation active:scale-95"
           >
-            <X className="w-5 h-5" />
+            <ArrowLeft className="w-4 h-4 shrink-0 transition-transform duration-300 group-hover:-translate-x-0.5" />
+            <span>Back to Main</span>
           </button>
 
-          {/* Scrollable Container */}
-          <div className="flex-grow overflow-y-auto no-scrollbar p-4 sm:p-8 md:p-12 pb-[max(2.5rem,env(safe-area-inset-bottom))] space-y-8 sm:space-y-12">
+          <div className="flex items-center gap-3">
+            <span className="hidden sm:inline-block text-[10px] font-sans tracking-[0.25em] text-ice/45 uppercase">
+              Rank #{peak.rank.toString().padStart(2, "0")}
+            </span>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close peak details"
+              className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full border border-white/15 hover:border-alpenglow-amber hover:text-alpenglow-amber bg-white/[0.03] transition-colors focus:outline-none touch-manipulation active:scale-95"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
 
-            {/* Header Block */}
-            <div className="space-y-3 sm:space-y-4 pt-10 sm:pt-8 pr-10 sm:pr-0">
+        {/* Scrollable Container */}
+        <div className="flex-grow overflow-y-auto no-scrollbar p-4 sm:p-8 md:p-12 pb-[max(2.5rem,env(safe-area-inset-bottom))] space-y-8 sm:space-y-12">
+
+          {/* Header Block */}
+          <div className="space-y-3 sm:space-y-4 pt-2 sm:pt-0">
               <div className="flex items-center space-x-2.5 sm:space-x-3 text-[10px] font-sans tracking-[0.2em] sm:tracking-[0.25em] text-glacier-bright uppercase">
                 <MapPin className="w-3.5 h-3.5 text-alpenglow-rose shrink-0" />
                 <span>{peak.rangeName} · {peak.location.countries.join(" & ")}</span>
@@ -365,11 +386,22 @@ export default function PeakDetailPanel({ peak, onClose, onCompare }: PeakDetail
 
                 {/* Compare CTA */}
                 <button
+                  type="button"
                   onClick={handleCompareClick}
                   className="w-full py-4 border border-alpenglow-amber/20 hover:border-alpenglow-amber/80 rounded bg-gradient-to-r from-alpenglow-amber/5 to-alpenglow-rose/5 text-xs font-sans tracking-widest text-ice uppercase flex items-center justify-center space-x-2 transition-all duration-300 focus:outline-none touch-manipulation"
                 >
                   <ArrowRightLeft className="w-4 h-4 text-alpenglow-amber" />
                   <span>COMPARE IN METRIC ENGINE</span>
+                </button>
+
+                {/* Bottom Back to Main Button */}
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="w-full py-3.5 min-h-[44px] border border-white/10 hover:border-white/30 rounded bg-white/[0.02] hover:bg-white/[0.05] text-xs font-sans tracking-widest text-ice/75 hover:text-ice uppercase flex items-center justify-center space-x-2 transition-all duration-300 focus:outline-none touch-manipulation active:scale-[0.99]"
+                >
+                  <ArrowLeft className="w-4 h-4 text-glacier-bright" />
+                  <span>BACK TO MAIN PAGE</span>
                 </button>
 
               </div>
@@ -379,6 +411,8 @@ export default function PeakDetailPanel({ peak, onClose, onCompare }: PeakDetail
           </div>
         </motion.div>
       </div>
-    </AnimatePresence>
   );
+
+  if (typeof document === "undefined") return null;
+  return createPortal(content, document.body);
 }
