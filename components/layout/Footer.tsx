@@ -8,9 +8,9 @@ export default function Footer() {
   };
 
   return (
-    <footer className="relative bg-night-surface border-t border-white/5 pt-24 pb-12 mt-20 overflow-hidden">
+    <footer className="relative bg-night-surface border-t border-white/5 pt-16 sm:pt-20 md:pt-24 pb-10 sm:pb-12 mt-12 md:mt-20">
       {/* Dynamic double-layered SVG peak ridges at top of footer */}
-      <div className="absolute top-0 left-0 right-0 h-24 overflow-hidden pointer-events-none -translate-y-[99%]">
+      <div className="absolute top-0 left-0 right-0 h-12 sm:h-20 md:h-24 overflow-hidden pointer-events-none -translate-y-[99%]">
         <svg
           viewBox="0 0 1440 120"
           className="w-full h-full fill-night-surface stroke-white/5 stroke-[0.5px]"
@@ -30,7 +30,7 @@ export default function Footer() {
         </svg>
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-12 items-center relative z-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12 items-center relative z-10">
         {/* Quote Block */}
         <div className="md:col-span-2 space-y-4">
           <p className="font-bebas text-lg tracking-widest text-alpenglow-amber">
@@ -57,7 +57,7 @@ export default function Footer() {
 
           <button
             onClick={scrollToTop}
-            className="flex items-center space-x-2 text-xs font-sans tracking-widest text-ice/60 hover:text-alpenglow-amber transition-colors duration-300 group focus:outline-none"
+            className="flex items-center space-x-2 py-2 text-xs font-sans tracking-widest text-ice/60 hover:text-alpenglow-amber transition-colors duration-300 group focus:outline-none touch-manipulation"
           >
             <span>ASCEND TO APEX</span>
             <ArrowUp className="w-4 h-4 transition-transform duration-300 group-hover:-translate-y-1" />
@@ -65,7 +65,7 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 mt-16 pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-2 text-[10px] text-ice/30 tracking-widest font-sans uppercase">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 mt-12 md:mt-16 pt-6 sm:pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center text-center md:text-left gap-3 text-[10px] text-ice/30 tracking-widest font-sans uppercase">
         <p>© 2026 Summit Atlas. All peak data sourced from historical expedition archives.</p>
         <p className="text-ice/45">
           Made by <span className="text-alpenglow-amber font-semibold">SOMENDRA NARAYAN KUSHWAHA</span>

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <radialGradient id="skyBg" cx="35%" cy="28%" r="75%">
+      <stop offset="0%" stop-color="#192542" />
+      <stop offset="55%" stop-color="#0E1526" />
+      <stop offset="100%" stop-color="#080B14" />
+    </radialGradient>
+    <radialGradient id="alpenglowAura" cx="40%" cy="32%" r="48%">
+      <stop offset="0%" stop-color="#E8A75C" stop-opacity="0.34" />
+      <stop offset="55%" stop-color="#D97A6C" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#0B0F1A" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="borderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E8A75C" stop-opacity="0.7" />
+      <stop offset="50%" stop-color="#6FB8D9" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#2E6E8E" stop-opacity="0.6" />
+    </linearGradient>
+    <linearGradient id="sunlitMain" x1="25%" y1="15%" x2="65%" y2="95%">
+      <stop offset="0%" stop-color="#F6C584" />
+      <stop offset="45%" stop-color="#E8A75C" />
+      <stop offset="100%" stop-color="#C9645B" />
+    </linearGradient>
+    <linearGradient id="shadowMain" x1="20%" y1="10%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#6FB8D9" />
+      <stop offset="45%" stop-color="#2E6E8E" />
+      <stop offset="100%" stop-color="#14293F" />
+    </linearGradient>
+    <linearGradient id="sunlitSec" x1="30%" y1="10%" x2="70%" y2="100%">
+      <stop offset="0%" stop-color="#D97A6C" />
+      <stop offset="100%" stop-color="#6D3947" />
+    </linearGradient>
+    <linearGradient id="shadowSec" x1="20%" y1="10%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#2E6E8E" />
+      <stop offset="100%" stop-color="#102033" />
+    </linearGradient>
+    <clipPath id="badgeClip">
+      <rect x="2" y="2" width="60" height="60" rx="15" />
+    </clipPath>
+  </defs>
+
+  <!-- Rounded Night-Sky Squircle Badge -->
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#skyBg)" />
+  <g clip-path="url(#badgeClip)">
+    <!-- Subtle Alpenglow Aura -->
+    <circle cx="26" cy="22" r="30" fill="url(#alpenglowAura)" />
+
+    <!-- Polaris 4-Point Summit Star -->
+    <path d="M47 11 L48.3 14.7 L52 16 L48.3 17.3 L47 21 L45.7 17.3 L42 16 L45.7 14.7 Z" fill="#F4F7FA" />
+    <circle cx="13" cy="18" r="1" fill="#6FB8D9" opacity="0.65" />
+
+    <!-- Secondary Peak (Right Shoulder) -->
+    <polygon points="27,54 43.5,24.5 41.5,54" fill="url(#sunlitSec)" />
+    <polygon points="43.5,24.5 59,54 41.5,54" fill="url(#shadowSec)" />
+    <polygon points="43.5,24.5 39.5,31.6 43,30.2" fill="#F4F7FA" opacity="0.9" />
+    <polygon points="43.5,24.5 46.8,30.8 43,30.2" fill="#9FD6EE" opacity="0.85" />
+
+    <!-- Main Towering Peak (Left/Center) -->
+    <polygon points="5,55 26,12 28.5,36 22.5,55" fill="url(#sunlitMain)" />
+    <polygon points="26,12 46.5,55 22.5,55 28.5,36" fill="url(#shadowMain)" />
+
+    <!-- Snow Cap Facets on Main Summit -->
+    <polygon points="26,12 19,26.3 24.5,23.5 26.8,26.5" fill="#F4F7FA" />
+    <polygon points="26,12 31.8,24.2 26.8,26.5" fill="#A9DCF2" />
+
+    <!-- Base Alpine Mist / Horizon Sweep -->
+    <rect x="2" y="51.5" width="60" height="11" fill="#080C16" opacity="0.88" />
+    <path d="M2 52.5 Q24 49 62 53" stroke="#6FB8D9" stroke-width="1" stroke-opacity="0.45" fill="none" />
+  </g>
+
+  <!-- Crisp Rim Stroke -->
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="14.25" stroke="url(#borderGrad)" stroke-width="1.5" />
+</svg>

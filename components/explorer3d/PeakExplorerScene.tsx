@@ -208,13 +208,14 @@ function CameraController({
   transitionTrigger,
   isTransitioningRef,
 }: CameraControllerProps) {
-  const { camera } = useThree();
+  const { camera, size } = useThree();
   const desiredTargetRef = useRef(new THREE.Vector3());
   const desiredCamRef = useRef(new THREE.Vector3());
+  const aspect = size.width / Math.max(size.height, 1);
 
   useEffect(() => {
     isTransitioningRef.current = true;
-  }, [focusedItem, transitionTrigger, isTransitioningRef]);
+  }, [focusedItem, transitionTrigger, aspect, isTransitioningRef]);
 
   useFrame(() => {
     const controls = controlsRef.current;
@@ -223,25 +224,32 @@ function CameraController({
     if (isTransitioningRef.current) {
       const desiredTarget = desiredTargetRef.current;
       const desiredCam = desiredCamRef.current;
+      const isPortrait = aspect < 0.85;
 
       if (focusedItem) {
         const summitY =
           regionElevToY(focusedItem.peak.heightMeters) +
           0.92 +
           ((focusedItem.peak.heightMeters - 7900) / 1000) * 0.72;
+        const focusScale = isPortrait ? 1.28 : 1.0;
         desiredTarget.set(
           focusedItem.displayX,
-          summitY * 0.58,
+          isPortrait ? summitY * 0.35 : summitY * 0.58,
           focusedItem.displayZ
         );
         desiredCam.set(
-          focusedItem.displayX + 2.6,
-          summitY + 2.5,
-          focusedItem.displayZ + 4.4
+          focusedItem.displayX + 2.6 * focusScale,
+          summitY + 2.5 * focusScale,
+          focusedItem.displayZ + 4.4 * focusScale
         );
       } else {
+        const portraitPullback = isPortrait ? Math.min(1.6, 0.96 / Math.max(aspect, 0.45)) : 1.0;
         desiredTarget.copy(OVERVIEW_TARGET);
-        desiredCam.copy(OVERVIEW_CAM);
+        desiredCam.set(
+          OVERVIEW_CAM.x,
+          OVERVIEW_CAM.y * (isPortrait ? portraitPullback * 0.92 : 1.0),
+          OVERVIEW_CAM.z * portraitPullback
+        );
       }
 
       controls.target.lerp(desiredTarget, 0.075);
@@ -371,7 +379,7 @@ export default function PeakExplorerScene({ selectedPeak, onSelectPeak, isVisibl
           }
         }}
       >
-        <fog attach="fog" args={["#0B0F1A", 28, 62]} />
+        <fog attach="fog" args={["#0B0F1A", isMobile ? 38 : 28, isMobile ? 78 : 62]} />
 
         <ambientLight intensity={0.35} color="#151b2e" />
         <hemisphereLight args={["#6FB8D9", "#0B0F1A", 0.55]} position={[0, 20, 0]} />
@@ -428,7 +436,7 @@ export default function PeakExplorerScene({ selectedPeak, onSelectPeak, isVisibl
           maxPolarAngle={Math.PI / 2 - 0.06}
           minPolarAngle={Math.PI / 10}
           minDistance={3.2}
-          maxDistance={38}
+          maxDistance={isMobile ? 54 : 38}
           autoRotate={isRotating && !focusedPeak}
           autoRotateSpeed={0.22}
           onStart={() => {
@@ -439,23 +447,30 @@ export default function PeakExplorerScene({ selectedPeak, onSelectPeak, isVisibl
       </Canvas>
 
       {/* Top-Left Title & Visualization Mode Switcher */}
-      <div className="absolute top-4 left-4 z-20 space-y-2.5 pointer-events-none max-w-[230px] sm:max-w-xs">
-        <div className="bg-night-surface/90 border border-white/10 p-3 rounded-lg backdrop-blur-md space-y-1 pointer-events-auto">
-          <div className="flex items-center space-x-1.5">
-            <Compass className="w-3 h-3 text-alpenglow-rose" />
-            <span className="text-[8px] sm:text-[9px] font-sans tracking-widest text-alpenglow-rose uppercase font-medium">
-              3D SRTM TOPOGRAPHIC ATLAS
-            </span>
+      <div className="absolute top-3 left-3 right-3 sm:right-auto sm:top-4 sm:left-4 z-20 pointer-events-none sm:max-w-xs">
+        <div className="bg-night-surface/90 border border-white/10 p-2.5 sm:p-3 rounded-lg backdrop-blur-md space-y-1.5 sm:space-y-1 pointer-events-auto flex flex-col">
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:block">
+            <div>
+              <div className="flex items-center space-x-1.5">
+                <Compass className="w-3 h-3 text-alpenglow-rose" />
+                <span className="text-[8px] sm:text-[9px] font-sans tracking-widest text-alpenglow-rose uppercase font-medium">
+                  3D SRTM TOPOGRAPHIC ATLAS
+                </span>
+              </div>
+              <h4 className="font-bebas text-base sm:text-xl tracking-wider text-ice uppercase leading-none pt-0.5">
+                Himalaya &amp; Karakoram
+              </h4>
+            </div>
+            <p className="text-[9px] text-ice/45 font-sans sm:hidden">
+              Drag · Pinch · Tap peak
+            </p>
           </div>
-          <h4 className="font-bebas text-base sm:text-xl tracking-wider text-ice uppercase leading-none pt-0.5">
-            Himalaya &amp; Karakoram
-          </h4>
           <p className="text-[10px] text-ice/50 leading-relaxed font-sans font-light hidden sm:block">
             Drag to orbit real satellite elevation massifs. Click any peak to inspect its ridges &amp; 8,000m Death Zone contour.
           </p>
 
           {/* Shader Render Mode Switcher */}
-          <div className="pt-1.5 flex items-center space-x-1">
+          <div className="pt-0.5 sm:pt-1.5 flex items-center space-x-1">
             <Layers className="w-3 h-3 text-glacier-bright/70 mr-1 hidden sm:block shrink-0" />
             {(
               [
@@ -468,10 +483,10 @@ export default function PeakExplorerScene({ selectedPeak, onSelectPeak, isVisibl
                 key={mode.id}
                 onClick={() => setRenderMode(mode.id)}
                 className={cn(
-                  "px-2 py-1 rounded text-[8px] sm:text-[9px] font-sans tracking-wider uppercase transition-all border",
+                  "flex-1 sm:flex-initial px-2 py-1.5 sm:py-1 rounded text-[9px] font-sans tracking-wider uppercase transition-all border touch-manipulation",
                   renderMode === mode.id
                     ? "bg-alpenglow-amber/20 text-alpenglow-amber border-alpenglow-amber/50 font-medium"
-                    : "bg-white/[0.03] text-ice/50 border-white/5 hover:text-ice hover:border-white/20"
+                    : "bg-white/[0.03] text-ice/55 border-white/5 hover:text-ice hover:border-white/20"
                 )}
               >
                 {mode.label}
@@ -481,9 +496,9 @@ export default function PeakExplorerScene({ selectedPeak, onSelectPeak, isVisibl
         </div>
       </div>
 
-      {/* Top-Right Focused Peak Telemetry HUD */}
+      {/* Focused Peak Telemetry HUD (Bottom card above strip on mobile, top-right on desktop) */}
       {focusedPeak && (
-        <div className="absolute top-4 right-4 z-20 w-60 sm:w-72 bg-night-surface/92 border border-alpenglow-amber/30 rounded-lg backdrop-blur-md p-3.5 shadow-2xl space-y-3 pointer-events-auto">
+        <div className="absolute bottom-14 left-3 right-3 sm:bottom-auto sm:top-4 sm:right-4 sm:left-auto sm:w-72 z-20 bg-night-surface/92 border border-alpenglow-amber/30 rounded-lg backdrop-blur-md p-3 sm:p-3.5 shadow-2xl space-y-2 sm:space-y-3 pointer-events-auto">
           <div className="flex items-start justify-between gap-2">
             <div>
               <span className="text-[8px] font-sans tracking-[0.25em] text-alpenglow-amber uppercase">
@@ -500,7 +515,7 @@ export default function PeakExplorerScene({ selectedPeak, onSelectPeak, isVisibl
               onClick={handleReset}
               title="Reset to Range Overview"
               aria-label="Reset to Range Overview"
-              className="p-1.5 rounded border border-white/10 hover:border-alpenglow-amber/50 text-ice/60 hover:text-ice transition-colors"
+              className="p-2 sm:p-1.5 rounded border border-white/10 hover:border-alpenglow-amber/50 text-ice/60 hover:text-ice transition-colors touch-manipulation"
             >
               <RefreshCw className="w-3.5 h-3.5" />
             </button>
@@ -524,14 +539,14 @@ export default function PeakExplorerScene({ selectedPeak, onSelectPeak, isVisibl
           <div className="flex items-center gap-2 pt-1">
             <button
               onClick={() => onSelectPeak(focusedPeak)}
-              className="flex-1 py-1.5 px-3 rounded bg-alpenglow-amber text-night-sky hover:bg-alpenglow-amber/90 text-[10px] font-sans font-semibold tracking-widest uppercase flex items-center justify-center space-x-1 transition-colors"
+              className="flex-1 py-2 sm:py-1.5 px-3 rounded bg-alpenglow-amber text-night-sky hover:bg-alpenglow-amber/90 text-[10px] font-sans font-semibold tracking-widest uppercase flex items-center justify-center space-x-1 transition-colors touch-manipulation"
             >
               <span>Expedition Archive</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
             <button
               onClick={handleReset}
-              className="py-1.5 px-2.5 rounded border border-white/10 hover:border-white/30 text-ice/70 hover:text-ice text-[9px] font-sans tracking-widest uppercase transition-colors"
+              className="py-2 sm:py-1.5 px-2.5 rounded border border-white/10 hover:border-white/30 text-ice/70 hover:text-ice text-[9px] font-sans tracking-widest uppercase transition-colors touch-manipulation"
             >
               Overview
             </button>
@@ -540,12 +555,12 @@ export default function PeakExplorerScene({ selectedPeak, onSelectPeak, isVisibl
       )}
 
       {/* Bottom 14-Peak Quick-Focus Strip */}
-      <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1.5rem)] max-w-5xl pointer-events-auto">
-        <div className="bg-night-surface/85 border border-white/10 rounded-lg backdrop-blur-md px-2 py-1.5 flex items-center space-x-1.5 overflow-x-auto no-scrollbar">
+      <div className="absolute bottom-2.5 sm:bottom-3 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1.5rem)] max-w-5xl pointer-events-auto">
+        <div className="bg-night-surface/85 border border-white/10 rounded-lg backdrop-blur-md px-2 py-1.5 flex items-center space-x-1.5 overflow-x-auto no-scrollbar touch-pan-x">
           <button
             onClick={handleReset}
             className={cn(
-              "px-2.5 py-1 rounded text-[9px] font-sans tracking-widest uppercase whitespace-nowrap transition-all border shrink-0",
+              "px-2.5 py-1.5 sm:py-1 rounded text-[9px] font-sans tracking-widest uppercase whitespace-nowrap transition-all border shrink-0 touch-manipulation",
               !focusedPeak
                 ? "bg-glacier-bright/20 text-glacier-bright border-glacier-bright/50 font-medium"
                 : "bg-white/[0.02] text-ice/50 border-white/5 hover:text-ice"
@@ -561,7 +576,7 @@ export default function PeakExplorerScene({ selectedPeak, onSelectPeak, isVisibl
                 key={peak.id}
                 onClick={() => handleFocusPeak(peak)}
                 className={cn(
-                  "px-2.5 py-1 rounded text-[9px] font-sans tracking-wider uppercase whitespace-nowrap transition-all border shrink-0 flex items-center space-x-1",
+                  "px-2.5 py-1.5 sm:py-1 rounded text-[9px] font-sans tracking-wider uppercase whitespace-nowrap transition-all border shrink-0 flex items-center space-x-1 touch-manipulation",
                   active
                     ? "bg-alpenglow-amber/20 text-alpenglow-amber border-alpenglow-amber/60 font-medium"
                     : "bg-white/[0.02] text-ice/55 border-white/5 hover:text-ice hover:border-white/20"

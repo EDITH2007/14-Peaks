@@ -227,8 +227,10 @@ export default function PeakMassifMesh({
         }}
         onPointerOver={(e) => {
           e.stopPropagation();
-          setIsHovered(true);
-          document.body.style.cursor = "pointer";
+          if (e.pointerType !== "touch") {
+            setIsHovered(true);
+            document.body.style.cursor = "pointer";
+          }
         }}
         onPointerOut={(e) => {
           e.stopPropagation();

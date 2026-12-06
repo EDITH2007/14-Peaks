@@ -117,7 +117,7 @@ function SummitAtlasContent() {
       <section
         ref={explorerRef}
         id="explorer"
-        className="w-full h-[65vh] md:h-[80vh] border-b border-t border-white/5 bg-[#080b13] relative overflow-hidden"
+        className="w-full h-[74dvh] min-h-[480px] md:h-[80vh] border-b border-t border-white/5 bg-[#080b13] relative overflow-hidden"
       >
         {/* Soft background vignette */}
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_30%,rgba(11,15,26,0.95)_100%)] pointer-events-none z-10" />

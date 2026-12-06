@@ -38,7 +38,7 @@ function InViewCounter({ end, duration = 1500, suffix = "" }: { end: number; dur
 
 export default function StatsDashboard() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const isInView = useInView(containerRef, { once: true, margin: "-20% 0px" });
+  const isInView = useInView(containerRef, { once: true, margin: "-40px 0px" });
 
   const stats = [
     {
@@ -72,23 +72,23 @@ export default function StatsDashboard() {
   ];
 
   return (
-    <section id="stats-dashboard" className="relative py-24 bg-night-sky overflow-hidden">
+    <section id="stats-dashboard" className="relative py-16 md:py-24 bg-night-sky overflow-hidden">
       {/* Background radial glow */}
-      <div className="absolute top-1/2 left-1/4 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-glacier-deep/5 blur-[150px] pointer-events-none" />
+      <div className="absolute top-1/2 left-1/4 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] sm:w-[500px] sm:h-[500px] rounded-full bg-glacier-deep/5 blur-[150px] pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto px-6 relative z-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
         <motion.div
           ref={containerRef}
           variants={staggerContainer(0.15, 0.1)}
           initial="hidden"
           animate={isInView ? "visible" : "hidden"}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6"
         >
           {stats.map((stat, index) => (
             <motion.div
               key={index}
               variants={fadeInUp}
-              className="glass-panel glass-panel-hover p-8 rounded-lg flex flex-col justify-between space-y-6"
+              className="glass-panel glass-panel-hover p-6 sm:p-8 rounded-lg flex flex-col justify-between space-y-5 sm:space-y-6"
             >
               {/* Header Icon + Label */}
               <div className="flex items-center justify-between">

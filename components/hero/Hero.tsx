@@ -323,15 +323,15 @@ export default function Hero() {
   };
 
   return (
-    <section ref={sectionRef} id="hero" className="relative w-full h-screen overflow-hidden flex flex-col justify-between">
+    <section ref={sectionRef} id="hero" className="relative w-full min-h-[100dvh] overflow-hidden flex flex-col justify-between">
       {/* Live Cinematic 3D Mountain Range */}
       <HeroMountains />
 
       {/* Cinematic Gradient Overlays to preserve text readability */}
       {/* Left to right dark wash for the left-aligned hero copy */}
-      <div className="absolute inset-0 bg-gradient-to-r from-night-sky via-night-sky/70 to-transparent opacity-95 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-r from-night-sky via-night-sky/75 to-night-sky/20 sm:to-transparent opacity-95 pointer-events-none" />
       {/* Bottom to top gradient wash for the ticker and scroll cue readability */}
-      <div className="absolute inset-0 bg-gradient-to-t from-night-sky via-night-sky/40 to-transparent opacity-90 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-t from-night-sky via-night-sky/45 to-transparent opacity-90 pointer-events-none" />
 
       {/* Background Canvas (Drifting snowflakes) */}
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full object-cover pointer-events-none" />
@@ -340,28 +340,28 @@ export default function Hero() {
       <div className="absolute inset-0 bg-radial-vignette opacity-60 pointer-events-none" />
 
       {/* Empty Top Space for Navbar spacer */}
-      <div className="h-24" />
+      <div className="h-20 sm:h-24 shrink-0" />
 
       {/* Main Hero Content */}
-      <div className="relative z-10 max-w-7xl mx-auto px-6 w-full flex-grow flex flex-col justify-center">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 w-full flex-grow flex flex-col justify-center py-4">
         <motion.div
           variants={titleContainer}
           initial="hidden"
           animate="visible"
-          className="space-y-4 md:space-y-6"
+          className="space-y-3 sm:space-y-4 md:space-y-6"
         >
           {/* Eyebrow Label */}
           <motion.p
             variants={textRow}
-            className="text-xs md:text-sm font-sans tracking-[0.4em] text-glacier-bright uppercase font-medium"
+            className="text-[11px] sm:text-xs md:text-sm font-sans tracking-[0.22em] sm:tracking-[0.4em] text-glacier-bright uppercase font-medium"
           >
-            HIMALAYA & KARAKORAM EXPEDITIONS
+            HIMALAYA &amp; KARAKORAM EXPEDITIONS
           </motion.p>
 
           {/* Main Cinematic Headline */}
           <motion.h1
             variants={textRow}
-            className="font-bebas text-4xl sm:text-6xl md:text-8xl tracking-wider leading-[1.05] text-ice"
+            className="font-bebas text-[2.75rem] sm:text-6xl md:text-8xl tracking-wider leading-[1.03] text-ice"
           >
             <ScrambledText text="14 PEAKS" />.<br />
             ONE PLANET.<br />
@@ -371,7 +371,7 @@ export default function Hero() {
           {/* Editorial Subtitle */}
           <motion.p
             variants={textRow}
-            className="max-w-xl text-sm md:text-base text-ice/60 font-sans font-light leading-relaxed pt-2"
+            className="max-w-xl text-sm md:text-base text-ice/65 font-sans font-light leading-relaxed pt-1 sm:pt-2"
           >
             A visual documentation of the Earth&apos;s fourteen independent summits exceeding 8,000 meters. Explore the raw beauty, history, and hazards of climbing in the dead zone.
           </motion.p>
@@ -379,33 +379,33 @@ export default function Hero() {
       </div>
 
       {/* Bottom Ticker & Scroll Cue */}
-      <div className="relative z-10 w-full bg-gradient-to-t from-night-sky via-night-sky/80 to-transparent pb-10 pt-16">
-        <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row md:items-end justify-between gap-8">
+      <div className="relative z-10 w-full bg-gradient-to-t from-night-sky via-night-sky/85 to-transparent pb-6 pt-8 sm:pb-10 sm:pt-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row md:items-end justify-between gap-5 sm:gap-8">
 
           {/* Live Micro-Stat Ticker */}
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 1.15, duration: 0.85, ease: EASE_CINEMATIC }}
-            className="flex flex-wrap items-center gap-x-6 gap-y-4 md:space-x-12 md:gap-y-0"
+            className="grid grid-cols-3 gap-3 sm:flex sm:flex-wrap sm:items-center sm:gap-x-8 md:space-x-12 md:gap-x-0"
           >
-            <div className="space-y-1">
-              <p className="text-[10px] font-sans tracking-widest text-ice/40 uppercase">SUMMITS</p>
-              <p className="text-2xl font-bebas tracking-wide text-ice">
+            <div className="space-y-0.5 sm:space-y-1">
+              <p className="text-[9px] sm:text-[10px] font-sans tracking-widest text-ice/40 uppercase">SUMMITS</p>
+              <p className="text-xl sm:text-2xl font-bebas tracking-wide text-ice">
                 <CountUp end={14} />
               </p>
             </div>
             <div className="hidden md:block w-[1px] h-8 bg-white/10" />
-            <div className="space-y-1">
-              <p className="text-[10px] font-sans tracking-widest text-ice/40 uppercase">ALTITUDE APEX</p>
-              <p className="text-2xl font-bebas tracking-wide text-ice">
+            <div className="space-y-0.5 sm:space-y-1">
+              <p className="text-[9px] sm:text-[10px] font-sans tracking-widest text-ice/40 uppercase">ALTITUDE APEX</p>
+              <p className="text-xl sm:text-2xl font-bebas tracking-wide text-ice">
                 <CountUp end={8848} suffix="m" />
               </p>
             </div>
             <div className="hidden md:block w-[1px] h-8 bg-white/10" />
-            <div className="space-y-1">
-              <p className="text-[10px] font-sans tracking-widest text-ice/40 uppercase">SPANNING COUNTRIES</p>
-              <p className="text-2xl font-bebas tracking-wide text-ice">
+            <div className="space-y-0.5 sm:space-y-1">
+              <p className="text-[9px] sm:text-[10px] font-sans tracking-widest text-ice/40 uppercase">COUNTRIES</p>
+              <p className="text-xl sm:text-2xl font-bebas tracking-wide text-ice">
                 <CountUp end={4} />
               </p>
             </div>
@@ -426,7 +426,7 @@ export default function Hero() {
                 ease: "easeInOut"
               }
             }}
-            className="self-center md:self-end flex flex-col items-center space-y-2 text-ice/40 hover:text-alpenglow-amber transition-colors duration-300 focus:outline-none"
+            className="self-center md:self-end flex flex-col items-center space-y-1.5 sm:space-y-2 py-2 px-4 text-ice/50 hover:text-alpenglow-amber transition-colors duration-300 focus:outline-none touch-manipulation"
           >
             <span className="text-[10px] font-sans tracking-[0.2em] uppercase font-light">BEGIN EXPEDITION</span>
             <ChevronDown className="w-5 h-5" />

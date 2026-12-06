@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Bebas_Neue, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
@@ -25,6 +25,13 @@ const jetbrainsMono = JetBrains_Mono({
   variable: "--font-mono",
   display: "swap",
 });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#0B0F1A",
+};
 
 export const metadata: Metadata = {
   title: "Summit Atlas — Interactive World's Highest Peaks Experience",
@@ -56,7 +63,7 @@ export default function RootLayout({
         <Navbar />
 
         {/* Page Content */}
-        <main className="min-h-screen relative z-10">
+        <main className="min-h-screen relative z-10 overflow-x-clip">
           {children}
         </main>
 

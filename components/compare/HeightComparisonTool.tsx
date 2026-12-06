@@ -95,29 +95,33 @@ export default function HeightComparisonTool({
   const olderAscentName = peakA.firstAscent.year < peakB.firstAscent.year ? peakA.name : peakB.name;
 
   return (
-    <section id="comparison" className="py-24 bg-night-sky border-t border-white/5 relative">
-      <div className="max-w-7xl mx-auto px-6 relative z-10">
+    <section id="comparison" className="py-16 md:py-24 bg-night-sky border-t border-white/5 relative">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
         
         {/* Section Header */}
-        <div className="space-y-4 mb-16">
-          <p className="text-xs font-sans tracking-[0.4em] text-glacier-bright uppercase font-medium">
+        <div className="space-y-3 sm:space-y-4 mb-10 md:mb-16">
+          <p className="text-xs font-sans tracking-[0.25em] sm:tracking-[0.4em] text-glacier-bright uppercase font-medium">
             METRIC ENGINE
           </p>
           <h2 className="font-bebas text-4xl md:text-6xl tracking-wider text-ice uppercase">
-            Height & Stats Comparison
+            Height &amp; Stats Comparison
           </h2>
           <p className="text-sm text-ice/50 font-sans max-w-xl font-light">
-            Drag the slider to adjust the altitude marker and see what objects, layers, or limits operate at that altitude. Click any peak bar to load it into the comparator.
+            Drag the slider to adjust the altitude marker and see what objects, layers, or limits operate at that altitude. Tap any peak bar to load it into the comparator.
           </p>
         </div>
 
         {/* 1. Bar Chart and Slider Layer */}
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-12 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 lg:gap-12 items-start">
           
           {/* Chart Container (Takes 3 cols on desktop) */}
-          <div className="lg:col-span-3 space-y-6">
-            <div className="overflow-x-auto no-scrollbar -mx-6 px-6 md:mx-0 md:px-0">
-              <div className="relative h-[320px] md:h-[400px] border-b border-l border-white/10 pl-4 pb-2 pt-8 flex items-end justify-between min-w-[640px] md:min-w-0 w-full">
+          <div className="lg:col-span-3 space-y-5 sm:space-y-6">
+            <div className="flex items-center justify-between md:hidden text-[10px] font-sans tracking-widest text-ice/40 uppercase">
+              <span>Swipe chart horizontally</span>
+              <span className="text-alpenglow-amber">{peakA.name.split(" ")[0]} vs {peakB.name.split(" ")[0]}</span>
+            </div>
+            <div className="overflow-x-auto no-scrollbar touch-pan-x -mx-4 px-4 sm:-mx-6 sm:px-6 md:mx-0 md:px-0">
+              <div className="relative h-[300px] sm:h-[320px] md:h-[400px] border-b border-l border-white/10 pl-4 pb-6 md:pb-2 pt-8 flex items-end justify-between min-w-[600px] md:min-w-0 w-full">
                 
                 {/* Horizontal Altitude Ruler Line */}
                 <div 
@@ -200,10 +204,18 @@ export default function HeightComparisonTool({
             </div>
 
             {/* Slider Control Row */}
-            <div className="flex items-center space-x-6 bg-white/[0.01] border border-white/5 rounded-lg p-6">
-              <SlidersHorizontal className="w-5 h-5 text-alpenglow-rose shrink-0" />
-              <div className="flex-grow space-y-1.5">
-                <div className="flex items-center justify-between text-xs font-sans tracking-wider text-ice/60">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:space-x-6 bg-white/[0.01] border border-white/5 rounded-lg p-5 sm:p-6">
+              <div className="flex items-center justify-between sm:justify-start sm:space-x-3 shrink-0">
+                <div className="flex items-center space-x-2.5">
+                  <SlidersHorizontal className="w-5 h-5 text-alpenglow-rose shrink-0" />
+                  <span className="sm:hidden text-xs font-sans tracking-wider text-ice/60 uppercase">Altitude</span>
+                </div>
+                <span className="sm:hidden text-sm font-sans text-alpenglow-rose font-semibold tabular-nums">
+                  {altitude.toLocaleString()}m
+                </span>
+              </div>
+              <div className="flex-grow space-y-2.5 sm:space-y-1.5">
+                <div className="hidden sm:flex items-center justify-between text-xs font-sans tracking-wider text-ice/60">
                   <span>Sea Level (0m)</span>
                   <span className="text-alpenglow-rose font-medium">Set Altitude: {altitude.toLocaleString()}m</span>
                   <span>Atmosphere Apex (9,000m)</span>
@@ -215,14 +227,18 @@ export default function HeightComparisonTool({
                   max="9000"
                   value={altitude}
                   onChange={(e) => setAltitude(parseInt(e.target.value))}
-                  className="w-full accent-alpenglow-rose bg-white/10 rounded-lg appearance-none h-1.5 cursor-pointer"
+                  className="altitude-slider w-full accent-alpenglow-rose bg-white/10 rounded-lg appearance-none h-2 sm:h-1.5 cursor-pointer touch-pan-y"
                 />
+                <div className="flex sm:hidden items-center justify-between text-[10px] font-sans tracking-wider text-ice/45">
+                  <span>Sea Level (0m)</span>
+                  <span>Apex (9,000m)</span>
+                </div>
               </div>
             </div>
           </div>
 
           {/* Altitude Fact Card (Takes 1 col on desktop) */}
-          <div className="glass-panel p-8 rounded-lg space-y-6 h-full flex flex-col justify-between min-h-[220px]">
+          <div className="glass-panel p-6 sm:p-8 rounded-lg space-y-5 sm:space-y-6 h-full flex flex-col justify-between min-h-[190px] sm:min-h-[220px]">
             <div className="space-y-4">
               <span className="text-[10px] font-sans tracking-[0.25em] text-alpenglow-rose uppercase font-medium">
                 ALTITUDE COMPARATIVE
@@ -244,7 +260,7 @@ export default function HeightComparisonTool({
         </div>
 
         {/* 2. Side-By-Side Comparison Matrix */}
-        <div className="mt-16 bg-white/[0.01] border border-white/5 rounded-lg p-8 space-y-8">
+        <div className="mt-12 md:mt-16 bg-white/[0.01] border border-white/5 rounded-lg p-5 sm:p-8 space-y-6 sm:space-y-8">
           <div className="flex items-center space-x-3 border-b border-white/5 pb-4">
             <ArrowRightLeft className="w-5 h-5 text-glacier-bright" />
             <h3 className="font-bebas text-2xl tracking-wider text-ice uppercase">
@@ -253,14 +269,14 @@ export default function HeightComparisonTool({
           </div>
 
           {/* Compare dropdowns */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-8">
             <div className="space-y-2">
               <label htmlFor="compare-peak-a" className="text-[10px] font-sans tracking-widest text-ice/40 uppercase">Compare Peak A</label>
               <select
                 id="compare-peak-a"
                 value={compareA}
                 onChange={(e) => setCompareA(e.target.value)}
-                className="w-full bg-night-surface border border-white/10 rounded px-4 py-3 text-sm font-sans text-ice focus:outline-none focus:border-glacier-bright"
+                className="w-full bg-night-surface border border-white/10 rounded px-4 py-3 text-base sm:text-sm font-sans text-ice focus:outline-none focus:border-glacier-bright"
               >
                 {peaks.map((p) => (
                   <option key={p.id} value={p.id}>{p.name} ({p.heightMeters}m)</option>
@@ -273,7 +289,7 @@ export default function HeightComparisonTool({
                 id="compare-peak-b"
                 value={compareB}
                 onChange={(e) => setCompareB(e.target.value)}
-                className="w-full bg-night-surface border border-white/10 rounded px-4 py-3 text-sm font-sans text-ice focus:outline-none focus:border-glacier-bright"
+                className="w-full bg-night-surface border border-white/10 rounded px-4 py-3 text-base sm:text-sm font-sans text-ice focus:outline-none focus:border-glacier-bright"
               >
                 {peaks.map((p) => (
                   <option key={p.id} value={p.id}>{p.name} ({p.heightMeters}m)</option>
@@ -283,10 +299,10 @@ export default function HeightComparisonTool({
           </div>
 
           {/* Comparison Cards Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 pt-4">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 pt-2 sm:pt-4">
             
             {/* Height Card */}
-            <div className="glass-panel p-6 rounded flex flex-col justify-between h-40">
+            <div className="glass-panel p-5 sm:p-6 rounded flex flex-col justify-between gap-3 min-h-[140px] md:h-40">
               <span className="text-[9px] font-sans tracking-widest text-ice/30 uppercase">ELEVATION DELTA</span>
               <div className="flex items-baseline justify-between">
                 <span className="text-3xl font-bebas text-ice">{peakA.heightMeters}m</span>
@@ -301,7 +317,7 @@ export default function HeightComparisonTool({
             </div>
 
             {/* Danger Card */}
-            <div className="glass-panel p-6 rounded flex flex-col justify-between h-40">
+            <div className="glass-panel p-5 sm:p-6 rounded flex flex-col justify-between gap-3 min-h-[140px] md:h-40">
               <span className="text-[9px] font-sans tracking-widest text-ice/30 uppercase">FATALITY EXPOSURE</span>
               <div className="flex items-baseline justify-between">
                 <span className="text-3xl font-bebas text-risk">{peakA.fatalityRatePercent}%</span>
@@ -316,7 +332,7 @@ export default function HeightComparisonTool({
             </div>
 
             {/* History Card */}
-            <div className="glass-panel p-6 rounded flex flex-col justify-between h-40">
+            <div className="glass-panel p-5 sm:p-6 rounded flex flex-col justify-between gap-3 min-h-[140px] md:h-40">
               <span className="text-[9px] font-sans tracking-widest text-ice/30 uppercase">ASCENT EPOCH GAP</span>
               <div className="flex items-baseline justify-between">
                 <span className="text-3xl font-bebas text-alpenglow-amber">{peakA.firstAscent.year}</span>

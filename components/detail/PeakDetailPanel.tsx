@@ -92,34 +92,27 @@ export default function PeakDetailPanel({ peak, onClose, onCompare }: PeakDetail
           animate={{ x: 0 }}
           exit={{ x: "100%" }}
           transition={{ duration: 0.8, ease: EASE_CINEMATIC }}
-          className="relative w-full max-w-4xl h-full bg-[#0F1424] border-l border-white/5 shadow-2xl flex flex-col z-10"
+          className="relative w-full max-w-4xl h-[100dvh] bg-[#0F1424] border-l border-white/5 shadow-2xl flex flex-col z-10 overflow-hidden"
         >
-
-          {/* Film Grain inside details panel */}
-          <div className="film-grain" />
-
-
-          {/* Film Grain inside details panel */}
-          <div className="film-grain" />
-
           {/* Glowing gradient side border */}
           <div className="absolute top-0 bottom-0 left-0 w-[1px] bg-gradient-to-b from-alpenglow-rose/50 via-alpenglow-amber/20 to-transparent pointer-events-none" />
 
           {/* Floating close button */}
           <button
             onClick={onClose}
-            className="absolute top-6 right-6 p-2 rounded-full border border-white/10 hover:border-alpenglow-amber hover:text-alpenglow-amber bg-white/[0.02] transition-colors focus:outline-none z-30"
+            aria-label="Close peak details"
+            className="absolute top-4 right-4 sm:top-6 sm:right-6 w-10 h-10 flex items-center justify-center rounded-full border border-white/15 hover:border-alpenglow-amber hover:text-alpenglow-amber bg-[#0F1424]/90 backdrop-blur-md transition-colors focus:outline-none z-30 touch-manipulation"
           >
             <X className="w-5 h-5" />
           </button>
 
           {/* Scrollable Container */}
-          <div className="flex-grow overflow-y-auto no-scrollbar p-5 sm:p-8 md:p-12 space-y-12">
+          <div className="flex-grow overflow-y-auto no-scrollbar p-4 sm:p-8 md:p-12 pb-[max(2.5rem,env(safe-area-inset-bottom))] space-y-8 sm:space-y-12">
 
             {/* Header Block */}
-            <div className="space-y-4 pt-8">
-              <div className="flex items-center space-x-3 text-[10px] font-sans tracking-[0.25em] text-glacier-bright uppercase">
-                <MapPin className="w-3.5 h-3.5 text-alpenglow-rose" />
+            <div className="space-y-3 sm:space-y-4 pt-10 sm:pt-8 pr-10 sm:pr-0">
+              <div className="flex items-center space-x-2.5 sm:space-x-3 text-[10px] font-sans tracking-[0.2em] sm:tracking-[0.25em] text-glacier-bright uppercase">
+                <MapPin className="w-3.5 h-3.5 text-alpenglow-rose shrink-0" />
                 <span>{peak.rangeName} · {peak.location.countries.join(" & ")}</span>
               </div>
               <h1 className="font-bebas text-4xl sm:text-5xl md:text-7xl tracking-wider text-ice uppercase leading-none">
@@ -134,10 +127,10 @@ export default function PeakDetailPanel({ peak, onClose, onCompare }: PeakDetail
             </div>
 
             {/* Main Details Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-5 gap-12 items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 sm:gap-12 items-start">
 
               {/* Left Content Area (Geography, Description, Facts - 3 cols) */}
-              <div className="lg:col-span-3 space-y-10">
+              <div className="lg:col-span-3 space-y-8 sm:space-y-10">
 
                 {/* Description */}
                 <div className="space-y-3">
@@ -148,7 +141,7 @@ export default function PeakDetailPanel({ peak, onClose, onCompare }: PeakDetail
                 </div>
 
                 {/* Geography stats strip */}
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-6 bg-white/[0.01] border border-white/5 p-6 rounded">
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6 bg-white/[0.01] border border-white/5 p-4 sm:p-6 rounded">
                   <div className="space-y-1">
                     <span className="text-[10px] font-sans text-ice/30 uppercase tracking-wider block">METERS</span>
                     <span className="font-bebas text-2xl text-ice tracking-wider">{formatHeight(peak.heightMeters)}</span>
@@ -165,7 +158,7 @@ export default function PeakDetailPanel({ peak, onClose, onCompare }: PeakDetail
 
                 {/* Notable Facts */}
                 <div className="space-y-4">
-                  <h3 className="text-xs font-sans tracking-widest text-ice/40 uppercase font-medium">Historical & Geological Profile</h3>
+                  <h3 className="text-xs font-sans tracking-widest text-ice/40 uppercase font-medium">Historical &amp; Geological Profile</h3>
                   <div className="space-y-3">
                     {peak.notableFacts.map((fact, index) => (
                       <motion.div
@@ -187,19 +180,19 @@ export default function PeakDetailPanel({ peak, onClose, onCompare }: PeakDetail
                 {/* Geography Map Coordinates */}
                 <div className="space-y-3">
                   <h3 className="text-xs font-sans tracking-widest text-ice/40 uppercase font-medium">COORDINATES</h3>
-                  <div className="flex items-center space-x-3 text-xs text-ice/60 font-sans font-mono bg-white/[0.01] border border-white/5 px-4 py-3 rounded">
-                    <Compass className="w-4 h-4 text-glacier-bright" />
-                    <span>LATITUDE: {peak.location.coordinates.lat.toFixed(4)}° N · LONGITUDE: {peak.location.coordinates.lng.toFixed(4)}° E</span>
+                  <div className="flex items-start sm:items-center space-x-3 text-[11px] sm:text-xs text-ice/60 font-sans font-mono bg-white/[0.01] border border-white/5 px-3.5 sm:px-4 py-3 rounded">
+                    <Compass className="w-4 h-4 text-glacier-bright shrink-0 mt-0.5 sm:mt-0" />
+                    <span className="break-words">LATITUDE: {peak.location.coordinates.lat.toFixed(4)}° N · LONGITUDE: {peak.location.coordinates.lng.toFixed(4)}° E</span>
                   </div>
                 </div>
 
               </div>
 
               {/* Right Sidebar Area (Gauges & Ascent History - 2 cols) */}
-              <div className="lg:col-span-2 space-y-10">
+              <div className="lg:col-span-2 space-y-8 sm:space-y-10">
 
                 {/* Summit Weather Station Widget */}
-                <div className="bg-white/[0.01] border border-white/5 p-6 rounded space-y-4 relative overflow-hidden">
+                <div className="bg-white/[0.01] border border-white/5 p-4 sm:p-6 rounded space-y-4 relative overflow-hidden">
                   <div className="absolute top-0 right-0 w-32 h-32 bg-[radial-gradient(circle,rgba(111,184,217,0.04)_0%,transparent_70%)] pointer-events-none" />
 
                   <div className="flex items-center justify-between border-b border-white/5 pb-3">
@@ -253,13 +246,13 @@ export default function PeakDetailPanel({ peak, onClose, onCompare }: PeakDetail
                 </div>
 
                 {/* SVG Radial gauges */}
-                <div className="grid grid-cols-2 gap-6 bg-white/[0.01] border border-white/5 p-6 rounded">
+                <div className="grid grid-cols-2 gap-4 sm:gap-6 bg-white/[0.01] border border-white/5 p-4 sm:p-6 rounded">
 
                   {/* Technical Difficulty Circle */}
                   <div className="flex flex-col items-center text-center space-y-3">
                     <span className="text-[10px] font-sans text-ice/30 uppercase tracking-widest">DIFFICULTY</span>
                     <div className="relative w-24 h-24 flex items-center justify-center">
-                      <svg className="w-full h-full -rotate-90">
+                      <svg viewBox="0 0 96 96" className="w-full h-full -rotate-90">
                         {/* Background track circle */}
                         <circle cx="48" cy="48" r="35" className="fill-none stroke-white/5 stroke-2" />
                         {/* Glowing progress circle */}
@@ -288,7 +281,7 @@ export default function PeakDetailPanel({ peak, onClose, onCompare }: PeakDetail
                   <div className="flex flex-col items-center text-center space-y-3">
                     <span className="text-[10px] font-sans text-ice/30 uppercase tracking-widest">FATALITY RATE</span>
                     <div className="relative w-24 h-24 flex items-center justify-center">
-                      <svg className="w-full h-full -rotate-90">
+                      <svg viewBox="0 0 96 96" className="w-full h-full -rotate-90">
                         <circle cx="48" cy="48" r="35" className="fill-none stroke-white/5 stroke-2" />
                         <motion.circle
                           cx="48"
@@ -373,7 +366,7 @@ export default function PeakDetailPanel({ peak, onClose, onCompare }: PeakDetail
                 {/* Compare CTA */}
                 <button
                   onClick={handleCompareClick}
-                  className="w-full py-4 border border-alpenglow-amber/20 hover:border-alpenglow-amber/80 rounded bg-gradient-to-r from-alpenglow-amber/5 to-alpenglow-rose/5 text-xs font-sans tracking-widest text-ice uppercase flex items-center justify-center space-x-2 transition-all duration-300 focus:outline-none"
+                  className="w-full py-4 border border-alpenglow-amber/20 hover:border-alpenglow-amber/80 rounded bg-gradient-to-r from-alpenglow-amber/5 to-alpenglow-rose/5 text-xs font-sans tracking-widest text-ice uppercase flex items-center justify-center space-x-2 transition-all duration-300 focus:outline-none touch-manipulation"
                 >
                   <ArrowRightLeft className="w-4 h-4 text-alpenglow-amber" />
                   <span>COMPARE IN METRIC ENGINE</span>

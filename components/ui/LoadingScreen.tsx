@@ -25,12 +25,12 @@ export default function LoadingScreen() {
     <AnimatePresence>
       {show && (
         <motion.div
-          className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#0B0F1A]"
+          className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#0B0F1A] overflow-hidden px-4"
           exit={{ opacity: 0, y: -20 }}
           transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
         >
           {/* Subtle glowing alpenglow background spot */}
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full bg-gradient-to-tr from-alpenglow-rose/10 to-alpenglow-amber/10 blur-[120px] pointer-events-none" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 sm:w-96 sm:h-96 rounded-full bg-gradient-to-tr from-alpenglow-rose/10 to-alpenglow-amber/10 blur-[120px] pointer-events-none" />
 
           <div className="relative flex flex-col items-center">
             {/* Animated Mountain Outline */}

@@ -126,14 +126,14 @@ export default function PeakCard({ peak, onSelect }: PeakCardProps) {
 
       case "k2":
         return (
-          <div className="flex h-full w-full justify-between items-center z-10 gap-6">
-            <div className="flex-1 flex flex-col justify-between h-full">
+          <div className="flex h-full w-full justify-between items-center z-10 gap-3 sm:gap-6">
+            <div className="flex-1 min-w-0 flex flex-col justify-between h-full">
               <div className="space-y-2">
-                <div className="flex items-center space-x-2">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span className="px-2 py-0.5 rounded bg-risk/20 text-risk text-[9px] font-sans tracking-widest font-semibold uppercase">
                     Rank #02
                   </span>
-                  <p className="text-[10px] font-sans tracking-[0.3em] text-glacier-bright uppercase font-medium">
+                  <p className="text-[10px] font-sans tracking-[0.2em] sm:tracking-[0.3em] text-glacier-bright uppercase font-medium">
                     {peak.location.countries.join(" · ")}
                   </p>
                 </div>
@@ -147,13 +147,13 @@ export default function PeakCard({ peak, onSelect }: PeakCardProps) {
 
               <div className="border-t border-white/5 pt-3 mt-2 space-y-1">
                 <p className="text-[10px] text-ice/40 font-sans leading-relaxed">
-                  First Winter Ascent: <span className="text-ice/80 font-medium">2021 (Nirmal Purja & Team)</span>
+                  First Winter Ascent: <span className="text-ice/80 font-medium">2021 (Nirmal Purja &amp; Team)</span>
                 </p>
               </div>
             </div>
 
             {/* Fatality rate radial gauge */}
-            <div className="flex flex-col items-center justify-center space-y-2 pl-4 border-l border-white/5 min-w-[100px]">
+            <div className="flex flex-col items-center justify-center space-y-2 pl-3 sm:pl-4 border-l border-white/5 min-w-[84px] sm:min-w-[100px] shrink-0">
               <div className="relative w-16 h-16">
                 <svg viewBox="0 0 80 80" className="w-16 h-16 transform -rotate-90">
                   <circle
@@ -281,7 +281,7 @@ export default function PeakCard({ peak, onSelect }: PeakCardProps) {
             </div>
 
             {/* Technical difficulty level vertical dots */}
-            <div className="flex flex-col items-center py-6 space-y-2 border-y border-white/5 my-4">
+            <div className="flex flex-col items-center py-3 md:py-6 space-y-2 border-y border-white/5 my-2 md:my-4">
               <span className="text-[8px] font-sans tracking-widest text-ice/40 uppercase mb-1">
                 Difficulty: {peak.difficulty}/5
               </span>
@@ -448,7 +448,7 @@ export default function PeakCard({ peak, onSelect }: PeakCardProps) {
             </div>
 
             {/* Rupal face height scale chart (4600m) vs El Capitan (900m) */}
-            <div className="flex flex-col items-center py-4 border-y border-white/5 my-4">
+            <div className="flex flex-col items-center py-2.5 md:py-4 border-y border-white/5 my-2 md:my-4">
               <span className="text-[8px] font-sans tracking-widest text-ice/40 uppercase mb-2">
                 Rupal Face Scale (4.6k)
               </span>
@@ -538,14 +538,14 @@ export default function PeakCard({ peak, onSelect }: PeakCardProps) {
 
       case "gasherbrum-i":
         return (
-          <div className="flex h-full w-full justify-between items-center z-10 gap-6">
-            <div className="flex-1 flex flex-col justify-between h-full">
+          <div className="flex h-full w-full justify-between items-center z-10 gap-3 sm:gap-6">
+            <div className="flex-1 min-w-0 flex flex-col justify-between h-full">
               <div className="space-y-2">
-                <div className="flex items-center space-x-2">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span className="px-2 py-0.5 rounded bg-white/[0.05] text-ice/60 text-[9px] font-sans tracking-widest font-medium uppercase">
                     Rank #11
                   </span>
-                  <p className="text-[10px] font-sans tracking-[0.3em] text-glacier-bright uppercase font-medium">
+                  <p className="text-[10px] font-sans tracking-[0.2em] sm:tracking-[0.3em] text-glacier-bright uppercase font-medium">
                     {peak.location.countries.join(" · ")}
                   </p>
                 </div>
@@ -559,13 +559,14 @@ export default function PeakCard({ peak, onSelect }: PeakCardProps) {
 
               <div className="border-t border-white/5 pt-3 mt-2">
                 <p className="text-[10px] text-ice/40 font-sans leading-relaxed">
-                  Hover to dissolve the mountain fog & reveal base details.
+                  <span className="hidden md:inline">Hover to dissolve the mountain fog &amp; reveal base details.</span>
+                  <span className="md:hidden">Tap to dissolve the Karakoram fog &amp; inspect peak profile.</span>
                 </p>
               </div>
             </div>
 
             {/* Fog icon / status */}
-            <div className="flex flex-col items-center justify-center space-y-1.5 pl-4 border-l border-white/5 min-w-[100px] text-center">
+            <div className="flex flex-col items-center justify-center space-y-1.5 pl-3 sm:pl-4 border-l border-white/5 min-w-[78px] sm:min-w-[100px] shrink-0 text-center">
               <div className="w-10 h-10 rounded-full bg-white/[0.02] border border-white/10 flex items-center justify-center group-hover:border-alpenglow-amber/35 group-hover:bg-alpenglow-amber/5 transition-all duration-500">
                 <Compass className="w-5 h-5 text-ice/50 group-hover:text-alpenglow-amber transition-colors duration-500" />
               </div>
@@ -655,14 +656,14 @@ export default function PeakCard({ peak, onSelect }: PeakCardProps) {
 
       case "shishapangma":
         return (
-          <div className="flex h-full w-full justify-between items-center z-10 gap-6">
-            <div className="flex-1 flex flex-col justify-between h-full">
+          <div className="flex h-full w-full justify-between items-center z-10 gap-3 sm:gap-6">
+            <div className="flex-1 min-w-0 flex flex-col justify-between h-full">
               <div className="space-y-2">
-                <div className="flex items-center space-x-2">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span className="px-2 py-0.5 rounded bg-white/[0.05] text-ice/60 text-[9px] font-sans tracking-widest font-medium uppercase">
                     Rank #14
                   </span>
-                  <p className="text-[10px] font-sans tracking-[0.3em] text-glacier-bright uppercase font-medium">
+                  <p className="text-[10px] font-sans tracking-[0.2em] sm:tracking-[0.3em] text-glacier-bright uppercase font-medium">
                     {peak.location.countries.join(" · ")}
                   </p>
                 </div>
@@ -681,7 +682,7 @@ export default function PeakCard({ peak, onSelect }: PeakCardProps) {
               </div>
             </div>
 
-            <div className="flex flex-col items-center justify-center space-y-1.5 pl-4 border-l border-white/5 min-w-[100px] text-center">
+            <div className="flex flex-col items-center justify-center space-y-1.5 pl-3 sm:pl-4 border-l border-white/5 min-w-[78px] sm:min-w-[100px] shrink-0 text-center">
               <div className="w-10 h-10 rounded-full bg-white/[0.02] border border-white/10 flex items-center justify-center group-hover:border-alpenglow-rose/35 group-hover:bg-alpenglow-rose/5 transition-all duration-500">
                 <Info className="w-5 h-5 text-ice/50 group-hover:text-alpenglow-rose transition-colors duration-500" />
               </div>
@@ -734,7 +735,7 @@ export default function PeakCard({ peak, onSelect }: PeakCardProps) {
         transform: "perspective(1000px) rotateX(0deg) rotateY(0deg)",
       }}
       className={cn(
-        "group relative rounded-xl border border-white/5 bg-white/[0.02] p-6 overflow-hidden flex flex-col justify-between cursor-pointer transition-[border-color,box-shadow] duration-500 hover:border-white/15 hover:shadow-[0_0_35px_rgba(232,167,92,0.03)] h-full w-full select-none",
+        "group relative rounded-xl border border-white/5 bg-white/[0.02] p-5 sm:p-6 overflow-hidden flex flex-col justify-between cursor-pointer transition-[border-color,box-shadow,transform] duration-500 hover:border-white/15 hover:shadow-[0_0_35px_rgba(232,167,92,0.03)] active:scale-[0.99] h-full w-full select-none touch-manipulation",
         peak.id === "annapurna" ? "border-risk/20 hover:border-risk/50 hover:shadow-[0_0_35px_rgba(180,72,62,0.08)]" : ""
       )}
     >
@@ -789,9 +790,15 @@ export default function PeakCard({ peak, onSelect }: PeakCardProps) {
         {renderCardContent()}
       </div>
 
-      {/* Bottom Section Hover-revealed Notable Fact Overlay */}
+      {/* Subtle Touch Tap Cue (Mobile-only, non-intrusive) */}
+      <div className="md:hidden absolute bottom-3 right-3 z-20 flex items-center space-x-1 px-2 py-0.5 rounded-full bg-night-sky/75 border border-white/10 text-[8px] font-sans tracking-widest text-ice/55 uppercase pointer-events-none">
+        <span>Inspect</span>
+        <ArrowRight className="w-2.5 h-2.5 text-glacier-bright" />
+      </div>
+
+      {/* Bottom Section Hover-revealed Notable Fact Overlay (Desktop hover) */}
       <div
-        className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0B0F1A] via-[#0B0F1A]/95 to-transparent pt-10 p-6 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end pointer-events-none z-20"
+        className="hidden md:flex absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0B0F1A] via-[#0B0F1A]/95 to-transparent pt-10 p-6 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex-col justify-end pointer-events-none z-20"
         style={{ transform: "translateZ(40px)" }}
       >
         <div className="flex justify-between items-center mb-1">
