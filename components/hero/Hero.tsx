@@ -1,10 +1,131 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { EASE_CINEMATIC } from "@/lib/animations";
 import HeroMountains from "./HeroMountains";
+
+const SCRAMBLE_ALPHA = "ABCDEFGHJKLNOPQRSTUVXYZ";
+const SCRAMBLE_DIGITS = "0123456789";
+
+function getScrambleGlyph(targetChar: string): string {
+  const pool = /\d/.test(targetChar) ? SCRAMBLE_DIGITS : SCRAMBLE_ALPHA;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+/**
+ * Decodes target text with a left-to-right scrambled glyph reveal.
+ */
+function ScrambledText({
+  text,
+  delay = 2050,
+  duration = 1050,
+}: {
+  text: string;
+  delay?: number;
+  duration?: number;
+}) {
+  const [displayChars, setDisplayChars] = useState<string[]>(() => text.split(""));
+  const [lockedCount, setLockedCount] = useState<number>(text.length);
+  const rafRef = useRef<number | null>(null);
+  const isAnimatingRef = useRef(false);
+
+  const runScramble = useCallback(() => {
+    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setDisplayChars(text.split(""));
+      setLockedCount(text.length);
+      return;
+    }
+
+    if (isAnimatingRef.current) return;
+    isAnimatingRef.current = true;
+
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+    }
+
+    const targetChars = text.split("");
+    const frameInterval = 42;
+    let startTime: number | null = null;
+    let lastTick = 0;
+
+    setLockedCount(0);
+    setDisplayChars(targetChars.map((ch) => (ch === " " ? " " : getScrambleGlyph(ch))));
+
+    const step = (timestamp: number) => {
+      if (startTime === null) {
+        startTime = timestamp;
+        lastTick = timestamp;
+      }
+
+      const elapsed = timestamp - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const nextLocked = Math.floor(progress * targetChars.length);
+
+      if (progress >= 1) {
+        setDisplayChars(targetChars);
+        setLockedCount(targetChars.length);
+        isAnimatingRef.current = false;
+        rafRef.current = null;
+        return;
+      }
+
+      if (timestamp - lastTick >= frameInterval) {
+        lastTick = timestamp;
+        setLockedCount(nextLocked);
+        setDisplayChars(
+          targetChars.map((ch, idx) => {
+            if (ch === " " || idx < nextLocked) return ch;
+            return getScrambleGlyph(ch);
+          })
+        );
+      }
+
+      rafRef.current = requestAnimationFrame(step);
+    };
+
+    rafRef.current = requestAnimationFrame(step);
+  }, [duration, text]);
+
+  useEffect(() => {
+    const startTimer = setTimeout(() => {
+      runScramble();
+    }, delay);
+
+    return () => {
+      clearTimeout(startTimer);
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+      }
+      isAnimatingRef.current = false;
+    };
+  }, [delay, runScramble]);
+
+  return (
+    <span
+      onMouseEnter={runScramble}
+      className="inline-block cursor-default"
+      aria-label={text}
+    >
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">
+        {displayChars.map((char, idx) => (
+          <span
+            key={idx}
+            className={
+              char !== " " && idx >= lockedCount
+                ? "text-glacier-bright/90"
+                : undefined
+            }
+          >
+            {char}
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
 
 // Micro-counter utility
 function CountUp({ end, duration = 1500, suffix = "" }: { end: number; duration?: number; suffix?: string }) {
@@ -16,7 +137,7 @@ function CountUp({ end, duration = 1500, suffix = "" }: { end: number; duration?
       if (!startTime) startTime = timestamp;
       const progress = timestamp - startTime;
       const progressPercent = Math.min(progress / duration, 1);
-      
+
       // Easing out quadratic
       const easedPercent = progressPercent * (2 - progressPercent);
       setCount(Math.floor(easedPercent * end));
@@ -82,7 +203,7 @@ export default function Hero() {
 
         // Blend glacier blue and alpenglow rose/gold into snow dust
         const isWarm = Math.random() > 0.6;
-        this.color = isWarm 
+        this.color = isWarm
           ? `rgba(217, 122, 108, ${this.opacity})` // alpenglow rose
           : `rgba(244, 247, 250, ${this.opacity})`; // ice white
       }
@@ -192,7 +313,7 @@ export default function Hero() {
           className="space-y-4 md:space-y-6"
         >
           {/* Eyebrow Label */}
-          <motion.p 
+          <motion.p
             variants={textRow}
             className="text-xs md:text-sm font-sans tracking-[0.4em] text-glacier-bright uppercase font-medium"
           >
@@ -200,17 +321,17 @@ export default function Hero() {
           </motion.p>
 
           {/* Main Cinematic Headline */}
-          <motion.h1 
+          <motion.h1
             variants={textRow}
             className="font-bebas text-4xl sm:text-6xl md:text-8xl tracking-wider leading-[1.05] text-ice"
           >
-            14 PEAKS.<br />
+            <ScrambledText text="14 PEAKS" />.<br />
             ONE PLANET.<br />
             THE <span className="text-transparent bg-clip-text bg-gradient-to-r from-alpenglow-amber via-alpenglow-rose to-glacier-bright">ROOF OF THE WORLD</span>.
           </motion.h1>
 
           {/* Editorial Subtitle */}
-          <motion.p 
+          <motion.p
             variants={textRow}
             className="max-w-xl text-sm md:text-base text-ice/60 font-sans font-light leading-relaxed pt-2"
           >
@@ -222,7 +343,7 @@ export default function Hero() {
       {/* Bottom Ticker & Scroll Cue */}
       <div className="relative z-10 w-full bg-gradient-to-t from-night-sky via-night-sky/80 to-transparent pb-10 pt-16">
         <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row md:items-end justify-between gap-8">
-          
+
           {/* Live Micro-Stat Ticker */}
           <motion.div
             initial={{ opacity: 0, x: -20 }}
@@ -257,8 +378,8 @@ export default function Hero() {
             onClick={handleScrollDown}
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ 
-              delay: 2.8, 
+            transition={{
+              delay: 2.8,
               duration: 0.8,
               y: {
                 repeat: Infinity,

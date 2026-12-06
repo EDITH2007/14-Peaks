@@ -69,14 +69,14 @@ export default function Navbar() {
         transition={{ duration: 0.8 }}
         className={cn(
           "fixed top-0 left-0 right-0 z-50 transition-all duration-500",
-          isScrolled 
-            ? "bg-night-sky/80 backdrop-blur-md border-b border-white/5 py-4" 
+          isScrolled
+            ? "bg-night-sky/80 backdrop-blur-md border-b border-white/5 py-4"
             : "bg-transparent py-6"
         )}
       >
         <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
           {/* Logo */}
-          <button 
+          <button
             onClick={() => handleNavClick("hero")}
             className="flex items-center space-x-3 text-ice group focus:outline-none"
           >
@@ -94,8 +94,8 @@ export default function Navbar() {
                 onClick={() => handleNavClick(item.id)}
                 className={cn(
                   "relative text-sm font-sans tracking-widest uppercase transition-colors duration-300 focus:outline-none py-1.5",
-                  activeSection === item.id 
-                    ? "text-alpenglow-amber" 
+                  activeSection === item.id
+                    ? "text-alpenglow-amber"
                     : "text-ice/60 hover:text-ice"
                 )}
               >

@@ -24,7 +24,7 @@ export default function CustomCursor() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     setEnabled(true);
-    
+
     // Add cursor-none to html tag to hide default mouse
     document.documentElement.classList.add("custom-cursor-active");
 
@@ -40,14 +40,14 @@ export default function CustomCursor() {
     const handleMouseOver = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
       if (!target) return;
-      
-      const isInteractive = 
-        target.closest("button") || 
-        target.closest("a") || 
+
+      const isInteractive =
+        target.closest("button") ||
+        target.closest("a") ||
         target.closest("[role='button']") ||
         target.closest(".interactive") ||
         window.getComputedStyle(target).cursor === "pointer";
-      
+
       if (isInteractive) {
         setHovered(true);
       } else {
@@ -89,9 +89,9 @@ export default function CustomCursor() {
           y: ringY,
           width: hovered ? 44 : 20,
           height: hovered ? 44 : 20,
-          borderColor: clicked 
+          borderColor: clicked
             ? "#E8A75C" // alpenglow-amber
-            : hovered 
+            : hovered
               ? "#D97A6C" // alpenglow-rose
               : "rgba(111, 184, 217, 0.4)", // glacier-bright at opacity
           backgroundColor: hovered ? "rgba(217, 122, 108, 0.05)" : "transparent",

@@ -75,7 +75,7 @@ export default function PeakDetailPanel({ peak, onClose, onCompare }: PeakDetail
   return (
     <AnimatePresence>
       <div className="fixed inset-0 z-50 flex justify-end">
-        
+
         {/* Backdrop overlay */}
         <motion.div
           initial={{ opacity: 0 }}
@@ -94,6 +94,10 @@ export default function PeakDetailPanel({ peak, onClose, onCompare }: PeakDetail
           transition={{ duration: 0.8, ease: EASE_CINEMATIC }}
           className="relative w-full max-w-4xl h-full bg-[#0F1424] border-l border-white/5 shadow-2xl flex flex-col z-10"
         >
+
+          {/* Film Grain inside details panel */}
+          <div className="film-grain" />
+
           
           {/* Film Grain inside details panel */}
           <div className="film-grain" />
@@ -111,7 +115,7 @@ export default function PeakDetailPanel({ peak, onClose, onCompare }: PeakDetail
 
           {/* Scrollable Container */}
           <div className="flex-grow overflow-y-auto no-scrollbar p-5 sm:p-8 md:p-12 space-y-12">
-            
+
             {/* Header Block */}
             <div className="space-y-4 pt-8">
               <div className="flex items-center space-x-3 text-[10px] font-sans tracking-[0.25em] text-glacier-bright uppercase">
@@ -131,10 +135,10 @@ export default function PeakDetailPanel({ peak, onClose, onCompare }: PeakDetail
 
             {/* Main Details Grid */}
             <div className="grid grid-cols-1 lg:grid-cols-5 gap-12 items-start">
-              
+
               {/* Left Content Area (Geography, Description, Facts - 3 cols) */}
               <div className="lg:col-span-3 space-y-10">
-                
+
                 {/* Description */}
                 <div className="space-y-3">
                   <h3 className="text-xs font-sans tracking-widest text-ice/40 uppercase font-medium">Overview</h3>
@@ -193,7 +197,7 @@ export default function PeakDetailPanel({ peak, onClose, onCompare }: PeakDetail
 
               {/* Right Sidebar Area (Gauges & Ascent History - 2 cols) */}
               <div className="lg:col-span-2 space-y-10">
-                
+
                 {/* Summit Weather Station Widget */}
                 <div className="bg-white/[0.01] border border-white/5 p-6 rounded space-y-4 relative overflow-hidden">
                   <div className="absolute top-0 right-0 w-32 h-32 bg-[radial-gradient(circle,rgba(111,184,217,0.04)_0%,transparent_70%)] pointer-events-none" />
@@ -250,7 +254,7 @@ export default function PeakDetailPanel({ peak, onClose, onCompare }: PeakDetail
 
                 {/* SVG Radial gauges */}
                 <div className="grid grid-cols-2 gap-6 bg-white/[0.01] border border-white/5 p-6 rounded">
-                  
+
                   {/* Technical Difficulty Circle */}
                   <div className="flex flex-col items-center text-center space-y-3">
                     <span className="text-[10px] font-sans text-ice/30 uppercase tracking-widest">DIFFICULTY</span>
@@ -311,7 +315,7 @@ export default function PeakDetailPanel({ peak, onClose, onCompare }: PeakDetail
                 {/* Ascent History */}
                 <div className="space-y-6">
                   <h3 className="text-xs font-sans tracking-widest text-ice/40 uppercase font-medium border-b border-white/5 pb-2">EXPEDITION HISTORY</h3>
-                  
+
                   {/* First Ascent */}
                   <div className="space-y-3">
                     <div className="flex items-center space-x-2 text-[10px] font-sans tracking-wider text-alpenglow-rose uppercase">

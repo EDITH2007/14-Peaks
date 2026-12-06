@@ -730,9 +730,8 @@ export default function HeroMountains() {
     >
       <canvas
         ref={canvasRef}
-        className={`w-full h-full block transition-opacity duration-700 ${
-          isReady ? "opacity-100" : "opacity-0"
-        }`}
+        className={`w-full h-full block transition-opacity duration-700 ${isReady ? "opacity-100" : "opacity-0"
+          }`}
       />
     </div>
   );

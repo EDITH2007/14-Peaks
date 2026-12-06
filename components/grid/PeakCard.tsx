@@ -23,7 +23,7 @@ export default function PeakCard({ peak, onSelect }: PeakCardProps) {
     const box = card.getBoundingClientRect();
     const x = e.clientX - box.left - box.width / 2;
     const y = e.clientY - box.top - box.height / 2;
-    
+
     // Smooth angle calculations (max 8 degrees tilt)
     const maxTilt = 8;
     setRotateY((x / (box.width / 2)) * maxTilt);
@@ -66,7 +66,7 @@ export default function PeakCard({ peak, onSelect }: PeakCardProps) {
                   )}
                 </div>
               </div>
-              
+
               {/* Everest Stats */}
               <div className="mt-4 space-y-2 border-t border-white/5 pt-3">
                 <div className="flex justify-between text-[10px] font-sans tracking-widest text-ice/50 uppercase">
@@ -104,7 +104,7 @@ export default function PeakCard({ peak, onSelect }: PeakCardProps) {
                 {/* Markers */}
                 <circle cx="10" cy="110" r="3" fill="#2E6E8E" />
                 <text x="15" y="114" className="text-[7px] fill-ice/50 font-sans">Base (5.3k)</text>
-                
+
                 <circle cx="90" cy="70" r="3" fill="#6FB8D9" />
                 <text x="96" y="74" className="text-[7px] fill-ice/50 font-sans">C2 (6.4k)</text>
 
@@ -378,14 +378,14 @@ export default function PeakCard({ peak, onSelect }: PeakCardProps) {
                 <path d="M 5 60 L 30 10 L 55 65" fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="1.5" />
                 {/* Right Peak (Annapurna 8091m) */}
                 <path d="M 65 65 L 90 12 L 115 60" fill="none" stroke="rgba(255,255,255,0.15)" strokeWidth="1.5" />
-                
+
                 {/* Deep Valley floor */}
                 <circle cx="60" cy="65" r="2" fill="#E8A75C" />
-                
+
                 {/* Depth Indicators */}
                 <line x1="30" y1="10" x2="30" y2="65" stroke="rgba(255,255,255,0.1)" strokeWidth="1" strokeDasharray="2,2" />
                 <line x1="30" y1="65" x2="60" y2="65" stroke="#E8A75C" strokeWidth="1" strokeDasharray="2,2" />
-                
+
                 {/* Drop Delta arrow */}
                 <line x1="30" y1="12" x2="30" y2="63" stroke="#6FB8D9" strokeWidth="1" />
                 <polygon points="30,12 28,17 32,17" fill="#6FB8D9" />
@@ -464,18 +464,18 @@ export default function PeakCard({ peak, onSelect }: PeakCardProps) {
 
                 <line x1="17" y1="15" x2="23" y2="15" stroke="rgba(255,255,255,0.15)" strokeWidth="1" />
                 <text x="8" y="17" className="text-[5px] fill-ice/30 font-sans">4k</text>
-                
+
                 <circle cx="20" cy="10" r="2" fill="#D97A6C" />
                 <text x="8" y="7" className="text-[5px] fill-alpenglow-rose font-bold font-sans">4.6k</text>
 
                 {/* Rupal Face Wall (vertical red fill) */}
                 <rect x="25" y="10" width="8" height="65" fill="url(#rupalGrad)" opacity="0.3" className="group-hover:opacity-50 transition-opacity duration-300" />
-                
+
                 {/* El Capitan block for size comparison */}
                 <rect x="55" y="62" width="6" height="13" fill="#6FB8D9" opacity="0.4" />
                 <line x1="53" y1="62" x2="63" y2="62" stroke="#6FB8D9" strokeWidth="0.5" />
                 <text x="65" y="66" className="text-[4px] fill-glacier-bright font-sans">El Cap (900m)</text>
-                
+
                 <defs>
                   <linearGradient id="rupalGrad" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="#D97A6C" />
@@ -732,7 +732,7 @@ export default function PeakCard({ peak, onSelect }: PeakCardProps) {
       )}
     >
       {/* 3D Glass shine reflection */}
-      <div 
+      <div
         className="absolute inset-0 bg-gradient-to-tr from-white/0 via-white/[0.01] to-white/0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"
         style={{
           transform: "translateZ(50px)",
@@ -740,7 +740,7 @@ export default function PeakCard({ peak, onSelect }: PeakCardProps) {
       />
 
       {/* Actual Mountain Photo Background with transitions */}
-      <div 
+      <div
         className="absolute inset-0 z-0 pointer-events-none overflow-hidden transition-all duration-700 ease-[0.16,1,0.3,1] group-hover:scale-105"
         style={{ transform: "translateZ(-10px)" }}
       >
@@ -756,15 +756,15 @@ export default function PeakCard({ peak, onSelect }: PeakCardProps) {
         <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F1A] via-[#0B0F1A]/60 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-b from-[#0B0F1A]/80 via-[#0B0F1A]/30 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#0B0F1A]/40 via-transparent to-[#0B0F1A]/40" />
-        
+
         {/* Glow color wash overlay on card hover */}
         <div className={cn(
           "absolute inset-0 bg-gradient-to-tr opacity-0 group-hover:opacity-100 transition-opacity duration-700",
-          peak.id === "cho-oyu" 
-            ? "from-glacier-bright/15 via-transparent to-glacier-bright/15" 
+          peak.id === "cho-oyu"
+            ? "from-glacier-bright/15 via-transparent to-glacier-bright/15"
             : peak.id === "annapurna"
-            ? "from-risk/15 via-transparent to-risk/15"
-            : "from-alpenglow-rose/10 via-transparent to-alpenglow-amber/10"
+              ? "from-risk/15 via-transparent to-risk/15"
+              : "from-alpenglow-rose/10 via-transparent to-alpenglow-amber/10"
         )} />
       </div>
 
@@ -779,7 +779,7 @@ export default function PeakCard({ peak, onSelect }: PeakCardProps) {
       </div>
 
       {/* Bottom Section Hover-revealed Notable Fact Overlay */}
-      <div 
+      <div
         className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0B0F1A] via-[#0B0F1A]/95 to-transparent pt-10 p-6 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end pointer-events-none z-20"
         style={{ transform: "translateZ(40px)" }}
       >
@@ -797,7 +797,7 @@ export default function PeakCard({ peak, onSelect }: PeakCardProps) {
         <p className="text-xs text-ice/85 leading-relaxed font-sans font-light">
           {peak.notableFacts[0]}
         </p>
-        
+
         <div className="flex items-center space-x-1 mt-2.5 text-[8px] font-sans tracking-widest text-ice/30 uppercase">
           <span>Click to explore 3D peak</span>
           <ArrowRight className="w-2.5 h-2.5 text-glacier-bright" />

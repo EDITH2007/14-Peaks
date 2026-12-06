@@ -12,13 +12,13 @@ function InViewCounter({ end, duration = 1500, suffix = "" }: { end: number; dur
 
   useEffect(() => {
     if (!isInView) return;
-    
+
     let startTime: number | null = null;
     const animate = (timestamp: number) => {
       if (!startTime) startTime = timestamp;
       const progress = timestamp - startTime;
       const progressPercent = Math.min(progress / duration, 1);
-      
+
       // Easing out quadratic
       const easedPercent = progressPercent * (2 - progressPercent);
       setCount(Math.floor(easedPercent * end));
