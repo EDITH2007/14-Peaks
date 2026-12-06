@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useMemo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Search } from "lucide-react";
+import { useState, useMemo, useRef } from "react";
+import { motion, useInView } from "framer-motion";
+import { Search, X } from "lucide-react";
 import { Peak, peaks } from "@/data/peaks";
 import PeakCard from "./PeakCard";
 import { cn } from "@/lib/utils";
-import { fadeInUp, staggerContainer } from "@/lib/animations";
+import { EASE_CINEMATIC } from "@/lib/animations";
 
 interface PeaksGridProps {
   onSelectPeak: (peak: Peak) => void;
@@ -15,29 +15,59 @@ interface PeaksGridProps {
 export default function PeaksGrid({ onSelectPeak }: PeaksGridProps) {
   const [search, setSearch] = useState("");
   const [selectedCountry, setSelectedCountry] = useState("All");
+  const [hasInteracted, setHasInteracted] = useState(false);
+
+  const sectionRef = useRef<HTMLElement>(null);
+  const isInView = useInView(sectionRef, { once: true, amount: 0.05 });
 
   // Countries extraction
   const countries = useMemo(() => {
     const list = new Set<string>();
-    peaks.forEach(p => p.location.countries.forEach(c => list.add(c)));
+    peaks.forEach((p) => p.location.countries.forEach((c) => list.add(c)));
     return ["All", ...Array.from(list)];
   }, []);
+
+  const normalizedQuery = useMemo(
+    () => search.trim().replace(/\s+/g, " ").toLowerCase(),
+    [search]
+  );
+
+  const isFiltered = normalizedQuery.length > 0 || selectedCountry !== "All";
+  const shouldShowCards = isInView || hasInteracted || isFiltered;
 
   // Filter logic
   const filteredPeaks = useMemo(() => {
     return peaks.filter((peak) => {
-      const matchesSearch =
-        peak.name.toLowerCase().includes(search.toLowerCase()) ||
-        peak.nickname?.toLowerCase().includes(search.toLowerCase()) ||
-        peak.location.countries.some(c => c.toLowerCase().includes(search.toLowerCase()));
-
       const matchesCountry =
         selectedCountry === "All" ||
         peak.location.countries.includes(selectedCountry);
 
-      return matchesSearch && matchesCountry;
+      if (!matchesCountry) return false;
+      if (!normalizedQuery) return true;
+
+      const matchesText =
+        peak.name.toLowerCase().includes(normalizedQuery) ||
+        (peak.nickname?.toLowerCase().includes(normalizedQuery) ?? false) ||
+        peak.localNames.some((n) => n.toLowerCase().includes(normalizedQuery)) ||
+        peak.rangeName.toLowerCase().includes(normalizedQuery) ||
+        peak.location.countries.some((c) =>
+          c.toLowerCase().includes(normalizedQuery)
+        );
+
+      const matchesElevation =
+        normalizedQuery.length >= 3 &&
+        /^\d+$/.test(normalizedQuery) &&
+        String(peak.heightMeters).includes(normalizedQuery);
+
+      return matchesText || matchesElevation;
     });
-  }, [search, selectedCountry]);
+  }, [normalizedQuery, selectedCountry]);
+
+  const handleResetFilters = () => {
+    setHasInteracted(true);
+    setSearch("");
+    setSelectedCountry("All");
+  };
 
   const getGridSpan = (rank: number) => {
     switch (rank) {
@@ -63,7 +93,11 @@ export default function PeaksGrid({ onSelectPeak }: PeaksGridProps) {
   };
 
   return (
-    <section id="peaks-grid" className="py-16 md:py-24 bg-night-sky border-t border-white/5 relative">
+    <section
+      ref={sectionRef}
+      id="peaks-grid"
+      className="scroll-mt-16 py-16 md:py-24 bg-night-sky border-t border-white/5 relative"
+    >
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,rgba(46,110,142,0.03),transparent_60%)] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
@@ -85,26 +119,58 @@ export default function PeaksGrid({ onSelectPeak }: PeaksGridProps) {
             <div className="relative w-full sm:w-64">
               <input
                 type="text"
+                inputMode="search"
+                enterKeyHint="search"
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
                 aria-label="Search summits"
                 placeholder="Search summits..."
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="w-full bg-white/[0.02] border border-white/10 rounded px-4 py-2.5 sm:py-2 pl-10 text-base sm:text-xs font-sans tracking-wider text-ice placeholder-ice/30 focus:outline-none focus:border-alpenglow-amber/50 transition-all duration-300"
+                onFocus={() => setHasInteracted(true)}
+                onChange={(e) => {
+                  setHasInteracted(true);
+                  setSearch(e.target.value);
+                }}
+                className="w-full bg-white/[0.02] border border-white/10 rounded px-4 py-2.5 sm:py-2 pl-10 pr-9 text-base sm:text-xs font-sans tracking-wider text-ice placeholder-ice/30 focus:outline-none focus:border-alpenglow-amber/50 transition-all duration-300"
               />
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-ice/40" />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-ice/40 pointer-events-none" />
+              {search.length > 0 && (
+                <button
+                  type="button"
+                  aria-label="Clear search"
+                  onClick={() => {
+                    setHasInteracted(true);
+                    setSearch("");
+                  }}
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center rounded text-ice/50 hover:text-ice transition-colors touch-manipulation"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
 
             {/* Country Tabs */}
-            <div className="flex items-center space-x-1.5 bg-white/[0.02] border border-white/5 p-1 rounded overflow-x-auto no-scrollbar touch-pan-x max-w-full">
+            <div
+              role="group"
+              aria-label="Filter by country"
+              className="flex items-center space-x-1.5 bg-white/[0.02] border border-white/5 p-1 rounded overflow-x-auto no-scrollbar touch-pan-x max-w-full"
+            >
               {countries.map((c) => (
                 <button
                   key={c}
-                  onClick={() => setSelectedCountry(c)}
+                  type="button"
+                  aria-pressed={selectedCountry === c}
+                  onClick={() => {
+                    setHasInteracted(true);
+                    setSelectedCountry(c);
+                  }}
                   className={cn(
-                    "px-3 py-2 sm:py-1.5 rounded text-[10px] font-sans tracking-widest uppercase transition-all duration-300 focus:outline-none whitespace-nowrap shrink-0 touch-manipulation",
+                    "px-3 py-2 sm:py-1.5 rounded text-[10px] font-sans tracking-widest uppercase transition-all duration-300 focus:outline-none whitespace-nowrap shrink-0 touch-manipulation border",
                     selectedCountry === c
-                      ? "bg-white/[0.05] text-alpenglow-amber font-medium"
-                      : "text-ice/40 hover:text-ice/80"
+                      ? "bg-alpenglow-amber/15 border-alpenglow-amber/30 text-alpenglow-amber font-medium"
+                      : "border-transparent text-ice/50 hover:text-ice/85"
                   )}
                 >
                   {c}
@@ -114,38 +180,71 @@ export default function PeaksGrid({ onSelectPeak }: PeaksGridProps) {
           </div>
         </div>
 
+        {/* Active filter summary */}
+        {isFiltered && (
+          <div className="flex items-center justify-between gap-4 mb-6 text-[11px] font-sans tracking-wider text-ice/60">
+            <span>
+              Showing <span className="text-ice font-medium">{filteredPeaks.length}</span> of{" "}
+              {peaks.length} summits
+              {selectedCountry !== "All" && (
+                <>
+                  {" "}
+                  in <span className="text-alpenglow-amber">{selectedCountry}</span>
+                </>
+              )}
+            </span>
+            <button
+              type="button"
+              onClick={handleResetFilters}
+              className="text-alpenglow-rose hover:text-alpenglow-amber uppercase tracking-widest text-[10px] transition-colors touch-manipulation py-1"
+            >
+              Reset
+            </button>
+          </div>
+        )}
+
         {/* Asymmetric Grid */}
-        <motion.div
-          variants={staggerContainer(0.08, 0.05)}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-40px" }}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 auto-rows-[minmax(240px,auto)] md:auto-rows-[260px]"
-        >
-          <AnimatePresence mode="popLayout">
-            {filteredPeaks.map((peak) => (
+        {filteredPeaks.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 grid-flow-dense gap-4 sm:gap-6 auto-rows-[minmax(240px,auto)] md:auto-rows-[260px]">
+            {filteredPeaks.map((peak, index) => (
               <motion.div
                 key={peak.id}
-                variants={fadeInUp}
-                exit={{ opacity: 0, scale: 0.95 }}
-                className={cn("w-full", getGridSpan(peak.rank))}
+                initial={{ opacity: 0, y: 18 }}
+                animate={
+                  shouldShowCards
+                    ? { opacity: 1, y: 0 }
+                    : { opacity: 0, y: 18 }
+                }
+                transition={{
+                  duration: 0.45,
+                  delay: isFiltered
+                    ? Math.min(index * 0.03, 0.18)
+                    : Math.min(index * 0.04, 0.35),
+                  ease: EASE_CINEMATIC,
+                }}
+                className={cn("w-full h-full", getGridSpan(peak.rank))}
               >
                 <PeakCard peak={peak} onSelect={onSelectPeak} />
               </motion.div>
             ))}
-          </AnimatePresence>
-        </motion.div>
-
-        {/* Empty state */}
-        {filteredPeaks.length === 0 && (
+          </div>
+        ) : (
+          /* Empty state */
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="w-full text-center py-20 border border-dashed border-white/5 rounded-lg bg-white/[0.01]"
+            className="w-full text-center py-16 sm:py-20 px-4 border border-dashed border-white/10 rounded-lg bg-white/[0.01] space-y-4"
           >
-            <p className="text-sm font-sans tracking-widest text-ice/40 uppercase">
+            <p className="text-sm font-sans tracking-widest text-ice/50 uppercase">
               No giant peaks match your search criteria.
             </p>
+            <button
+              type="button"
+              onClick={handleResetFilters}
+              className="px-4 py-2 rounded border border-alpenglow-amber/30 bg-alpenglow-amber/10 text-alpenglow-amber text-xs font-sans tracking-widest uppercase hover:bg-alpenglow-amber/20 transition-colors touch-manipulation"
+            >
+              Reset filters
+            </button>
           </motion.div>
         )}
 
