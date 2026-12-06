@@ -209,6 +209,8 @@ function CameraController({
   isTransitioningRef,
 }: CameraControllerProps) {
   const { camera } = useThree();
+  const desiredTargetRef = useRef(new THREE.Vector3());
+  const desiredCamRef = useRef(new THREE.Vector3());
 
   useEffect(() => {
     isTransitioningRef.current = true;
@@ -219,24 +221,27 @@ function CameraController({
     if (!controls) return;
 
     if (isTransitioningRef.current) {
-      let desiredTarget = OVERVIEW_TARGET;
-      let desiredCam = OVERVIEW_CAM;
+      const desiredTarget = desiredTargetRef.current;
+      const desiredCam = desiredCamRef.current;
 
       if (focusedItem) {
         const summitY =
           regionElevToY(focusedItem.peak.heightMeters) +
           0.92 +
           ((focusedItem.peak.heightMeters - 7900) / 1000) * 0.72;
-        desiredTarget = new THREE.Vector3(
+        desiredTarget.set(
           focusedItem.displayX,
           summitY * 0.58,
           focusedItem.displayZ
         );
-        desiredCam = new THREE.Vector3(
+        desiredCam.set(
           focusedItem.displayX + 2.6,
           summitY + 2.5,
           focusedItem.displayZ + 4.4
         );
+      } else {
+        desiredTarget.copy(OVERVIEW_TARGET);
+        desiredCam.copy(OVERVIEW_CAM);
       }
 
       controls.target.lerp(desiredTarget, 0.075);
@@ -259,9 +264,10 @@ function CameraController({
 interface PeakExplorerSceneProps {
   selectedPeak: Peak | null;
   onSelectPeak: (peak: Peak | null) => void;
+  isVisible?: boolean;
 }
 
-export default function PeakExplorerScene({ selectedPeak, onSelectPeak }: PeakExplorerSceneProps) {
+export default function PeakExplorerScene({ selectedPeak, onSelectPeak, isVisible = true }: PeakExplorerSceneProps) {
   const controlsRef = useRef<OrbitControlsInstance>(null);
   const isTransitioningRef = useRef<boolean>(true);
   const [atlas, setAtlas] = useState<DemAtlas | null>(null);
@@ -270,6 +276,10 @@ export default function PeakExplorerScene({ selectedPeak, onSelectPeak }: PeakEx
   const [renderMode, setRenderMode] = useState<ExplorerRenderMode>("alpenglow");
   const [isRotating, setIsRotating] = useState(true);
   const [transitionTrigger, setTransitionTrigger] = useState(0);
+  const isMobile = useMemo(
+    () => typeof window !== "undefined" && (window.innerWidth < 768 || window.matchMedia("(pointer: coarse)").matches),
+    []
+  );
 
   // Warm Himalayan sunset light direction
   const sunDir = useMemo(() => new THREE.Vector3(0.76, 0.34, 0.56).normalize(), []);
@@ -345,8 +355,15 @@ export default function PeakExplorerScene({ selectedPeak, onSelectPeak }: PeakEx
   return (
     <div className="w-full h-full relative select-none">
       <Canvas
+        frameloop={isVisible ? "always" : "never"}
+        dpr={isMobile ? [1, 1.25] : [1, 1.5]}
         camera={{ position: [OVERVIEW_CAM.x, OVERVIEW_CAM.y, OVERVIEW_CAM.z], fov: 42, near: 0.2, far: 160 }}
-        gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.08 }}
+        gl={{
+          antialias: !isMobile,
+          powerPreference: "high-performance",
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: 1.08,
+        }}
         onPointerMissed={() => {
           if (focusedPeak) {
             setFocusedPeak(null);
@@ -482,6 +499,7 @@ export default function PeakExplorerScene({ selectedPeak, onSelectPeak }: PeakEx
             <button
               onClick={handleReset}
               title="Reset to Range Overview"
+              aria-label="Reset to Range Overview"
               className="p-1.5 rounded border border-white/10 hover:border-alpenglow-amber/50 text-ice/60 hover:text-ice transition-colors"
             >
               <RefreshCw className="w-3.5 h-3.5" />

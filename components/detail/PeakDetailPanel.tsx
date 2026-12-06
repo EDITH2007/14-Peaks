@@ -98,7 +98,7 @@ export default function PeakDetailPanel({ peak, onClose, onCompare }: PeakDetail
           {/* Film Grain inside details panel */}
           <div className="film-grain" />
 
-          
+
           {/* Film Grain inside details panel */}
           <div className="film-grain" />
 

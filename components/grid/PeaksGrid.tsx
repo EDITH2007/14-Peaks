@@ -26,13 +26,13 @@ export default function PeaksGrid({ onSelectPeak }: PeaksGridProps) {
   // Filter logic
   const filteredPeaks = useMemo(() => {
     return peaks.filter((peak) => {
-      const matchesSearch = 
+      const matchesSearch =
         peak.name.toLowerCase().includes(search.toLowerCase()) ||
         peak.nickname?.toLowerCase().includes(search.toLowerCase()) ||
         peak.location.countries.some(c => c.toLowerCase().includes(search.toLowerCase()));
 
-      const matchesCountry = 
-        selectedCountry === "All" || 
+      const matchesCountry =
+        selectedCountry === "All" ||
         peak.location.countries.includes(selectedCountry);
 
       return matchesSearch && matchesCountry;
@@ -67,7 +67,7 @@ export default function PeaksGrid({ onSelectPeak }: PeaksGridProps) {
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,rgba(46,110,142,0.03),transparent_60%)] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-6 relative z-10">
-        
+
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
           <div className="space-y-4">
@@ -85,6 +85,7 @@ export default function PeaksGrid({ onSelectPeak }: PeaksGridProps) {
             <div className="relative">
               <input
                 type="text"
+                aria-label="Search summits"
                 placeholder="Search summits..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -101,8 +102,8 @@ export default function PeaksGrid({ onSelectPeak }: PeaksGridProps) {
                   onClick={() => setSelectedCountry(c)}
                   className={cn(
                     "px-3 py-1.5 rounded text-[10px] font-sans tracking-widest uppercase transition-all duration-300 focus:outline-none",
-                    selectedCountry === c 
-                      ? "bg-white/[0.05] text-alpenglow-amber font-medium" 
+                    selectedCountry === c
+                      ? "bg-white/[0.05] text-alpenglow-amber font-medium"
                       : "text-ice/40 hover:text-ice/80"
                   )}
                 >
@@ -125,7 +126,6 @@ export default function PeaksGrid({ onSelectPeak }: PeaksGridProps) {
             {filteredPeaks.map((peak) => (
               <motion.div
                 key={peak.id}
-                layoutId={`card-container-${peak.id}`}
                 variants={fadeInUp}
                 exit={{ opacity: 0, scale: 0.95 }}
                 className={cn("w-full", getGridSpan(peak.rank))}

@@ -28,7 +28,8 @@ const config: Config = {
       },
       fontFamily: {
         bebas: ["var(--font-bebas)", "sans-serif"],
-        sans: ["var(--font-inter)", "sans-serif"],
+        sans: ["var(--font-jakarta)", "sans-serif"],
+        mono: ["var(--font-mono)", "monospace"],
       },
       keyframes: {
         float: {

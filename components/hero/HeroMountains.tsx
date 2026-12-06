@@ -1,7 +1,108 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import * as THREE from "three";
+
+const TERRAIN_WIDTH = 250;
+const TERRAIN_DEPTH = 190;
+const TERRAIN_Z_OFFSET = -45;
+
+function fract(x: number): number {
+  return x - Math.floor(x);
+}
+
+function mix(a: number, b: number, t: number): number {
+  return a + (b - a) * t;
+}
+
+function smoothstep(edge0: number, edge1: number, x: number): number {
+  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+}
+
+function hash12Cpu(px: number, py: number): number {
+  let p3x = fract(px * 0.1031);
+  let p3y = fract(py * 0.1031);
+  let p3z = fract(px * 0.1031);
+  const d = p3x * (p3y + 33.33) + p3y * (p3z + 33.33) + p3z * (p3x + 33.33);
+  p3x += d;
+  p3y += d;
+  p3z += d;
+  return fract((p3x + p3y) * p3z);
+}
+
+function vnoiseCpu(px: number, py: number): number {
+  const ix = Math.floor(px);
+  const iy = Math.floor(py);
+  const fx = px - ix;
+  const fy = py - iy;
+  const ux = fx * fx * fx * (fx * (fx * 6.0 - 15.0) + 10.0);
+  const uy = fy * fy * fy * (fy * (fy * 6.0 - 15.0) + 10.0);
+  const a = hash12Cpu(ix, iy);
+  const b = hash12Cpu(ix + 1, iy);
+  const c = hash12Cpu(ix, iy + 1);
+  const d = hash12Cpu(ix + 1, iy + 1);
+  return mix(mix(a, b, ux), mix(c, d, ux), uy);
+}
+
+function ridgedFbmCpu(px: number, py: number, octaves: number): number {
+  let sum = 0.0;
+  let amp = 0.54;
+  let prev = 1.0;
+  let x = px;
+  let y = py;
+  for (let i = 0; i < octaves; i++) {
+    const n = vnoiseCpu(x, y);
+    let r = 1.0 - Math.abs(n * 2.0 - 1.0);
+    r = r * r;
+    sum += r * amp * (0.45 + 0.55 * prev);
+    prev = r;
+    const nx = 0.8 * x + 0.6 * y;
+    const ny = -0.6 * x + 0.8 * y;
+    x = nx * 2.08 + 13.7;
+    y = ny * 2.08 + 29.3;
+    amp *= 0.49;
+  }
+  return sum;
+}
+
+function evalTerrainCpu(wx: number, wz: number, octaves: number): number {
+  const warpX = (vnoiseCpu(wx * 0.018 + 4.2, wz * 0.018 + 1.7) - 0.5) * 16.0;
+  const warpZ = (vnoiseCpu(wx * 0.018 + 9.1, wz * 0.018 + 6.3) - 0.5) * 16.0;
+
+  const ridges = ridgedFbmCpu((wx + warpX) * 0.022, (wz + warpZ) * 0.022, octaves);
+  let h = Math.pow(Math.max(ridges, 0.0), 1.38) * 26.0;
+
+  // 1. Hero 8,000m pyramidal massif on center-right
+  const dHeroX = (wx - 16.0) / 26.0;
+  const dHeroZ = (wz + 48.0) / 22.0;
+  const heroMask = Math.exp(-(dHeroX * dHeroX + dHeroZ * dHeroZ) * 1.15);
+  const heroSpine = 1.0 - Math.abs(vnoiseCpu(wx * 0.052 + 2.1, wz * 0.052 + 5.4) * 2.0 - 1.0);
+  h += heroMask * (14.5 + 8.5 * Math.pow(heroSpine, 1.5));
+
+  // 2. Twin Karakoram spire further right
+  const dTwinX = (wx - 52.0) / 24.0;
+  const dTwinZ = (wz + 60.0) / 22.0;
+  h += Math.exp(-(dTwinX * dTwinX + dTwinZ * dTwinZ)) * 16.5;
+
+  // 3. Secondary flanking summit on mid-left background
+  const dLeftX = (wx + 30.0) / 28.0;
+  const dLeftZ = (wz + 64.0) / 22.0;
+  h += Math.exp(-(dLeftX * dLeftX + dLeftZ * dLeftZ)) * 13.0;
+
+  // 4. Sweeping far Himalayan horizon wall
+  const backWall = 1.0 - smoothstep(-98.0, -52.0, wz);
+  const wallWave = 0.72 + 0.28 * Math.sin(wx * 0.045 + 1.1);
+  h += backWall * (12.0 * wallWave + ridges * 9.0);
+
+  // 5. Open glacial valley below the foreground camera
+  const valley = 1.0 - smoothstep(-28.0, 8.0, wz);
+  const sideButtress = smoothstep(14.0, 58.0, Math.abs(wx - 4.0));
+  h *= mix(0.26 + 0.55 * sideButtress, 1.0, valley);
+
+  return h - 2.0;
+}
 
 const SKY_VERTEX_SHADER = /* glsl */ `
   varying vec3 vWorldDir;
@@ -107,15 +208,18 @@ const SKY_FRAGMENT_SHADER = /* glsl */ `
   }
 `;
 
-// Shared GLSL noise & terrain functions used by both terrain and volumetric valley mist
+// Shared GLSL noise & heightmap sampling used by terrain and volumetric valley mist
 const TERRAIN_NOISE_GLSL = /* glsl */ `
+  uniform sampler2D uHeightMap;
+  uniform float uHeightMin;
+  uniform float uHeightRange;
+
   float hash12(vec2 p) {
     vec3 p3 = fract(vec3(p.xyx) * 0.1031);
     p3 += dot(p3, p3.yzx + 33.33);
     return fract((p3.x + p3.y) * p3.z);
   }
 
-  // Quintic-interpolated value noise for artifact-free finite-difference normals
   float vnoise(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
@@ -127,81 +231,38 @@ const TERRAIN_NOISE_GLSL = /* glsl */ `
     return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
   }
 
-  float ridgedFbm(vec2 p, int octaves) {
+  float ridgedMicro(vec2 p) {
     float sum = 0.0;
     float amp = 0.54;
-    float prev = 1.0;
     mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);
-
-    for (int i = 0; i < 7; i++) {
-      if (i >= octaves) break;
+    for (int i = 0; i < 3; i++) {
       float n = vnoise(p);
-      // Ridged multifractal spine
       float r = 1.0 - abs(n * 2.0 - 1.0);
-      r = r * r;
-      sum += r * amp * (0.45 + 0.55 * prev);
-      prev = r;
-      p = rot * p * 2.08 + vec2(13.7, 29.3);
+      sum += (r * r) * amp;
+      p = rot * p * 2.12 + vec2(13.7, 29.3);
       amp *= 0.49;
     }
     return sum;
   }
 
-  // Sculpted Himalayan / Karakoram range heightfield in world XZ
-  float evalTerrain(vec2 xz, int octaves) {
-    // Organic tectonic domain warp so ridgelines curve naturally
-    vec2 warp = vec2(
-      vnoise(xz * 0.018 + vec2(4.2, 1.7)) - 0.5,
-      vnoise(xz * 0.018 + vec2(9.1, 6.3)) - 0.5
-    ) * 16.0;
-
-    vec2 p = (xz + warp) * 0.022;
-    float ridges = ridgedFbm(p, octaves);
-
-    // Base range elevation
-    float h = pow(max(ridges, 0.0), 1.38) * 26.0;
-
-    // 1. Hero 8,000m pyramidal massif on center-right (leaves left clear for hero copy)
-    vec2 dHero = (xz - vec2(16.0, -48.0)) / vec2(26.0, 22.0);
-    float heroMask = exp(-dot(dHero, dHero) * 1.15);
-    // Sharp radiating aretes on hero peak
-    float heroSpine = 1.0 - abs(vnoise(xz * 0.052 + vec2(2.1, 5.4)) * 2.0 - 1.0);
-    h += heroMask * (14.5 + 8.5 * pow(heroSpine, 1.5));
-
-    // 2. Twin Karakoram spire further right
-    vec2 dTwin = (xz - vec2(52.0, -60.0)) / vec2(24.0, 22.0);
-    h += exp(-dot(dTwin, dTwin)) * 16.5;
-
-    // 3. Secondary flanking summit on mid-left background
-    vec2 dLeft = (xz - vec2(-30.0, -64.0)) / vec2(28.0, 22.0);
-    h += exp(-dot(dLeft, dLeft)) * 13.0;
-
-    // 4. Sweeping far Himalayan horizon wall
-    float backWall = 1.0 - smoothstep(-98.0, -52.0, xz.y);
-    float wallWave = 0.72 + 0.28 * sin(xz.x * 0.045 + 1.1);
-    h += backWall * (12.0 * wallWave + ridges * 9.0);
-
-    // 5. Open glacial valley below the foreground camera so view stays dramatic & unobstructed
-    float valley = 1.0 - smoothstep(-28.0, 8.0, xz.y);
-    float sideButtress = smoothstep(14.0, 58.0, abs(xz.x - 4.0));
-    h *= mix(0.26 + 0.55 * sideButtress, 1.0, valley);
-
-    return h - 2.0;
+  // O(1) hardware-filtered heightmap lookup replacing expensive per-pixel FBM raymarching
+  float sampleTerrainHeight(vec2 worldXZ) {
+    vec2 uv = vec2(
+      clamp((worldXZ.x / 250.0) + 0.5, 0.002, 0.998),
+      clamp(((worldXZ.y + 45.0) / 190.0) + 0.5, 0.002, 0.998)
+    );
+    return uHeightMin + texture2D(uHeightMap, uv).r * uHeightRange;
   }
 `;
 
 const TERRAIN_VERTEX_SHADER = /* glsl */ `
   varying vec3 vWorldPos;
-  varying float vMacroHeight;
-
-  ${TERRAIN_NOISE_GLSL}
+  varying vec3 vNormal;
 
   void main() {
     vec4 worldPos = modelMatrix * vec4(position, 1.0);
-    float h = evalTerrain(worldPos.xz, 5);
-    worldPos.y += h;
     vWorldPos = worldPos.xyz;
-    vMacroHeight = h;
+    vNormal = normalize(mat3(modelMatrix) * normal);
     gl_Position = projectionMatrix * viewMatrix * worldPos;
   }
 `;
@@ -210,25 +271,24 @@ const TERRAIN_FRAGMENT_SHADER = /* glsl */ `
   precision highp float;
 
   varying vec3 vWorldPos;
-  varying float vMacroHeight;
+  varying vec3 vNormal;
 
   uniform vec3 uSunDir;
   uniform float uTime;
 
   ${TERRAIN_NOISE_GLSL}
 
-  // Fast 5-step raymarch self-shadowing across neighboring ridges
+  // Fast 3-step heightmap shadow raymarch across neighboring ridges
   float calcTerrainShadow(vec3 pos, vec3 sunDir, float distToCam) {
     float shadow = 1.0;
-    float t = 2.2;
-    for (int i = 0; i < 5; i++) {
+    float t = 2.8;
+    for (int i = 0; i < 3; i++) {
       vec3 samplePos = pos + sunDir * t;
-      float terrainY = evalTerrain(samplePos.xz, 4);
+      float terrainY = sampleTerrainHeight(samplePos.xz);
       float diff = (samplePos.y + 0.35) - terrainY;
       shadow = min(shadow, smoothstep(-1.2, 2.8, diff));
-      t *= 2.05;
+      t *= 2.4;
     }
-    // Fade shadows gracefully at very far distances
     return mix(shadow, 1.0, smoothstep(95.0, 170.0, distToCam));
   }
 
@@ -237,14 +297,19 @@ const TERRAIN_FRAGMENT_SHADER = /* glsl */ `
     float dist = length(toCam);
     vec3 V = toCam / max(dist, 0.0001);
 
-    // Adaptive finite-difference normal from full 7-octave detail heightfield
-    float eps = mix(0.16, 0.85, clamp(dist / 150.0, 0.0, 1.0));
+    // Smooth CPU-computed 6-octave macro normal + crisp close-up crag perturbation
+    vec3 baseN = normalize(vNormal);
     vec2 p = vWorldPos.xz;
-    float hL = evalTerrain(p - vec2(eps, 0.0), 7);
-    float hR = evalTerrain(p + vec2(eps, 0.0), 7);
-    float hD = evalTerrain(p - vec2(0.0, eps), 7);
-    float hU = evalTerrain(p + vec2(0.0, eps), 7);
-    vec3 N = normalize(vec3(hL - hR, 2.0 * eps, hD - hU));
+    vec3 N = baseN;
+    if (dist < 105.0) {
+      float eps = mix(0.18, 0.65, clamp(dist / 105.0, 0.0, 1.0));
+      vec2 mp = p * 0.14;
+      float dC = ridgedMicro(mp);
+      float dX = ridgedMicro(mp + vec2(eps * 0.14, 0.0));
+      float dZ = ridgedMicro(mp + vec2(0.0, eps * 0.14));
+      float strength = (1.0 - smoothstep(25.0, 105.0, dist)) * 0.36;
+      N = normalize(baseN + vec3(dC - dX, 0.0, dC - dZ) * (strength / eps));
+    }
 
     vec3 L = normalize(uSunDir);
     float NdotL = max(dot(N, L), 0.0);
@@ -347,7 +412,7 @@ const CLOUD_FRAGMENT_SHADER = /* glsl */ `
     float v = 0.0;
     float a = 0.5;
     mat2 rot = mat2(0.82, 0.57, -0.57, 0.82);
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 3; i++) {
       v += a * vnoise(p);
       p = rot * p * 2.02;
       a *= 0.5;
@@ -367,8 +432,8 @@ const CLOUD_FRAGMENT_SHADER = /* glsl */ `
 
     if (density < 0.01) discard;
 
-    // Evaluate underlying mountain height so clouds wrap smoothly around rock slopes
-    float terrainY = evalTerrain(vWorldPos.xz, 4);
+    // Sample pre-baked heightmap so clouds wrap smoothly around rock slopes
+    float terrainY = sampleTerrainHeight(vWorldPos.xz);
     float clearance = vWorldPos.y - terrainY;
     float mountainMask = smoothstep(-0.8, 3.8, clearance);
 
@@ -445,11 +510,20 @@ export default function HeroMountains() {
     const canvas = canvasRef.current;
     if (!container || !canvas) return;
 
+    const getSize = () => ({
+      width: container.clientWidth || window.innerWidth,
+      height: container.clientHeight || window.innerHeight,
+    });
+
+    const initial = getSize();
+    const isMobile = initial.width < 768 || window.matchMedia("(pointer: coarse)").matches;
+    const maxDpr = isMobile ? 1.25 : 1.5;
+
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
         canvas,
-        antialias: true,
+        antialias: !isMobile,
         powerPreference: "high-performance",
         alpha: false,
       });
@@ -461,13 +535,7 @@ export default function HeroMountains() {
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const motionScale = prefersReducedMotion ? 0.15 : 1.0;
 
-    const getSize = () => ({
-      width: container.clientWidth || window.innerWidth,
-      height: container.clientHeight || window.innerHeight,
-    });
-
-    const initial = getSize();
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, maxDpr));
     renderer.setSize(initial.width, initial.height, false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -485,8 +553,40 @@ export default function HeroMountains() {
 
     const sunDir = new THREE.Vector3(0.68, 0.19, -0.71).normalize();
 
+    // Pre-bake 192x144 terrain heightmap texture once so fragment shadows & clouds run in O(1)
+    const hmW = 192;
+    const hmH = 144;
+    const hmRaw = new Float32Array(hmW * hmH);
+    let hMin = Infinity;
+    let hMax = -Infinity;
+    for (let r = 0; r < hmH; r++) {
+      const wz = TERRAIN_Z_OFFSET + ((r / (hmH - 1)) - 0.5) * TERRAIN_DEPTH;
+      for (let c = 0; c < hmW; c++) {
+        const wx = ((c / (hmW - 1)) - 0.5) * TERRAIN_WIDTH;
+        const h = evalTerrainCpu(wx, wz, 4);
+        hmRaw[r * hmW + c] = h;
+        if (h < hMin) hMin = h;
+        if (h > hMax) hMax = h;
+      }
+    }
+    const hRange = Math.max(hMax - hMin, 1.0);
+    const hmBytes = new Uint8Array(hmW * hmH * 4);
+    for (let i = 0; i < hmW * hmH; i++) {
+      const byteVal = Math.max(0, Math.min(255, Math.round(((hmRaw[i] - hMin) / hRange) * 255)));
+      hmBytes[i * 4] = byteVal;
+      hmBytes[i * 4 + 1] = byteVal;
+      hmBytes[i * 4 + 2] = byteVal;
+      hmBytes[i * 4 + 3] = 255;
+    }
+    const heightMapTex = new THREE.DataTexture(hmBytes, hmW, hmH, THREE.RGBAFormat, THREE.UnsignedByteType);
+    heightMapTex.minFilter = THREE.LinearFilter;
+    heightMapTex.magFilter = THREE.LinearFilter;
+    heightMapTex.wrapS = THREE.ClampToEdgeWrapping;
+    heightMapTex.wrapT = THREE.ClampToEdgeWrapping;
+    heightMapTex.needsUpdate = true;
+
     // 1. Sky Dome with Stars & Alpenglow Scattering
-    const skyGeo = new THREE.SphereGeometry(320, 48, 32);
+    const skyGeo = new THREE.SphereGeometry(320, 32, 20);
     const skyMat = new THREE.ShaderMaterial({
       vertexShader: SKY_VERTEX_SHADER,
       fragmentShader: SKY_FRAGMENT_SHADER,
@@ -500,26 +600,58 @@ export default function HeroMountains() {
     const skyMesh = new THREE.Mesh(skyGeo, skyMat);
     scene.add(skyMesh);
 
-    // 2. Procedural 3D Himalayan Mountain Range
-    const terrainGeo = new THREE.PlaneGeometry(250, 190, 240, 180);
+    // 2. Procedural 3D Himalayan Mountain Range (displaced once on CPU with analytical normals)
+    const segX = isMobile ? 96 : 160;
+    const segZ = isMobile ? 72 : 120;
+    const terrainGeo = new THREE.PlaneGeometry(TERRAIN_WIDTH, TERRAIN_DEPTH, segX, segZ);
     terrainGeo.rotateX(-Math.PI / 2);
+
+    const posAttr = terrainGeo.attributes.position;
+    const normAttr = terrainGeo.attributes.normal;
+    const normalEps = 0.32;
+    for (let i = 0; i < posAttr.count; i++) {
+      const lx = posAttr.getX(i);
+      const lz = posAttr.getZ(i);
+      const wx = lx;
+      const wz = lz + TERRAIN_Z_OFFSET;
+      const h = evalTerrainCpu(wx, wz, 5);
+      posAttr.setY(i, h);
+
+      const hL = evalTerrainCpu(wx - normalEps, wz, 6);
+      const hR = evalTerrainCpu(wx + normalEps, wz, 6);
+      const hD = evalTerrainCpu(wx, wz - normalEps, 6);
+      const hU = evalTerrainCpu(wx, wz + normalEps, 6);
+      const nx = hL - hR;
+      const ny = 2.0 * normalEps;
+      const nz = hD - hU;
+      const invLen = 1.0 / Math.hypot(nx, ny, nz);
+      normAttr.setXYZ(i, nx * invLen, ny * invLen, nz * invLen);
+    }
+    posAttr.needsUpdate = true;
+    normAttr.needsUpdate = true;
+
     const terrainMat = new THREE.ShaderMaterial({
       vertexShader: TERRAIN_VERTEX_SHADER,
       fragmentShader: TERRAIN_FRAGMENT_SHADER,
       uniforms: {
         uSunDir: { value: sunDir.clone() },
         uTime: { value: 0 },
+        uHeightMap: { value: heightMapTex },
+        uHeightMin: { value: hMin },
+        uHeightRange: { value: hRange },
       },
     });
     const terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
-    terrainMesh.position.set(0, 0, -45);
+    terrainMesh.position.set(0, 0, TERRAIN_Z_OFFSET);
     scene.add(terrainMesh);
 
     // 3. Layered Volumetric-Style Drifting Valley Clouds
-    const cloudConfigs = [
-      { y: 7.5, offset: 0.0, opacity: 0.42 },
-      { y: 11.2, offset: 1.0, opacity: 0.28 },
-    ];
+    const cloudConfigs = isMobile
+      ? [{ y: 8.6, offset: 0.25, opacity: 0.46 }]
+      : [
+          { y: 7.5, offset: 0.0, opacity: 0.42 },
+          { y: 11.2, offset: 1.0, opacity: 0.28 },
+        ];
     const cloudGeo = new THREE.PlaneGeometry(230, 175, 1, 1);
     cloudGeo.rotateX(-Math.PI / 2);
 
@@ -532,19 +664,22 @@ export default function HeroMountains() {
           uLayerOffset: { value: cfg.offset },
           uOpacity: { value: cfg.opacity },
           uSunDir: { value: sunDir.clone() },
+          uHeightMap: { value: heightMapTex },
+          uHeightMin: { value: hMin },
+          uHeightRange: { value: hRange },
         },
         transparent: true,
         depthWrite: false,
       });
       const mesh = new THREE.Mesh(cloudGeo, mat);
-      mesh.position.set(0, cfg.y, -45);
+      mesh.position.set(0, cfg.y, TERRAIN_Z_OFFSET);
       mesh.renderOrder = 2;
       scene.add(mesh);
       return mesh;
     });
 
     // 4. High-Altitude Wind-Blown Spindrift Ice Plumes around the summits
-    const spindriftCount = 320;
+    const spindriftCount = isMobile ? 140 : 280;
     const spPositions = new Float32Array(spindriftCount * 3);
     const spScales = new Float32Array(spindriftCount);
     const spPhases = new Float32Array(spindriftCount);
@@ -594,12 +729,12 @@ export default function HeroMountains() {
       camera.fov = getFovForAspect(aspect);
       camera.aspect = aspect;
       camera.updateProjectionMatrix();
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, maxDpr));
       renderer.setSize(width, height, false);
     };
-    window.addEventListener("resize", handleResize);
+    window.addEventListener("resize", handleResize, { passive: true });
 
-    // Pause rendering when hero is scrolled out of viewport or tab is backgrounded
+    // Pause rendering completely when hero is scrolled out of viewport or tab is backgrounded
     let isVisible = true;
     let isPageVisible = !document.hidden;
     let rafId = 0;
@@ -610,66 +745,73 @@ export default function HeroMountains() {
     const lookTarget = new THREE.Vector3();
 
     const renderFrame = (now: number) => {
+      if (!isVisible || !isPageVisible) {
+        rafId = 0;
+        return;
+      }
+
       const dt = Math.min((now - lastTimestamp) / 1000, 0.1);
       lastTimestamp = now;
+      simTime += dt * motionScale;
 
-      if (isVisible && isPageVisible) {
-        simTime += dt * motionScale;
+      // Smooth pointer damping
+      currentPointer.x += (targetPointer.x - currentPointer.x) * Math.min(dt * 2.5, 1.0);
+      currentPointer.y += (targetPointer.y - currentPointer.y) * Math.min(dt * 2.5, 1.0);
 
-        // Smooth pointer damping
-        currentPointer.x += (targetPointer.x - currentPointer.x) * Math.min(dt * 2.5, 1.0);
-        currentPointer.y += (targetPointer.y - currentPointer.y) * Math.min(dt * 2.5, 1.0);
+      // Breathing low-sun alpenglow shift
+      const sunAzimuth = 0.72 + Math.sin(simTime * 0.08) * 0.14;
+      const sunElevation = 0.185 + Math.sin(simTime * 0.05 + 0.8) * 0.035;
+      sunDir.set(Math.sin(sunAzimuth), sunElevation, -Math.cos(sunAzimuth)).normalize();
 
-        // Breathing low-sun alpenglow shift
-        const sunAzimuth = 0.72 + Math.sin(simTime * 0.08) * 0.14;
-        const sunElevation = 0.185 + Math.sin(simTime * 0.05 + 0.8) * 0.035;
-        sunDir.set(Math.sin(sunAzimuth), sunElevation, -Math.cos(sunAzimuth)).normalize();
+      skyMat.uniforms.uSunDir.value.copy(sunDir);
+      skyMat.uniforms.uTime.value = simTime;
+      terrainMat.uniforms.uSunDir.value.copy(sunDir);
+      terrainMat.uniforms.uTime.value = simTime;
+      spMat.uniforms.uTime.value = simTime;
+      for (let i = 0; i < cloudMeshes.length; i++) {
+        cloudMeshes[i].material.uniforms.uTime.value = simTime;
+        cloudMeshes[i].material.uniforms.uSunDir.value.copy(sunDir);
+      }
 
-        skyMat.uniforms.uSunDir.value.copy(sunDir);
-        skyMat.uniforms.uTime.value = simTime;
-        terrainMat.uniforms.uSunDir.value.copy(sunDir);
-        terrainMat.uniforms.uTime.value = simTime;
-        spMat.uniforms.uTime.value = simTime;
-        cloudMeshes.forEach((m) => {
-          m.material.uniforms.uTime.value = simTime;
-          m.material.uniforms.uSunDir.value.copy(sunDir);
-        });
+      // Cinematic aerial dolly / drone arc above the glacial valley
+      const camX = -8.5 + Math.sin(simTime * 0.09) * 7.5 + currentPointer.x * 2.2;
+      const camY = 17.8 + Math.sin(simTime * 0.14 + 0.5) * 1.9 - currentPointer.y * 1.1;
+      const camZ = 30.0 + Math.cos(simTime * 0.075) * 5.0;
 
-        // Cinematic aerial dolly / drone arc above the glacial valley
-        const camX = -8.5 + Math.sin(simTime * 0.09) * 7.5 + currentPointer.x * 2.2;
-        const camY = 17.8 + Math.sin(simTime * 0.14 + 0.5) * 1.9 - currentPointer.y * 1.1;
-        const camZ = 30.0 + Math.cos(simTime * 0.075) * 5.0;
+      camera.position.set(camX, camY, camZ);
+      skyMesh.position.copy(camera.position);
 
-        camera.position.set(camX, camY, camZ);
-        skyMesh.position.copy(camera.position);
+      lookTarget.set(
+        11.5 + Math.sin(simTime * 0.065) * 3.5 + currentPointer.x * 1.4,
+        13.2 + Math.cos(simTime * 0.11) * 0.9 - currentPointer.y * 0.8,
+        -46.0
+      );
+      camera.lookAt(lookTarget);
 
-        lookTarget.set(
-          11.5 + Math.sin(simTime * 0.065) * 3.5 + currentPointer.x * 1.4,
-          13.2 + Math.cos(simTime * 0.11) * 0.9 - currentPointer.y * 0.8,
-          -46.0
-        );
-        camera.lookAt(lookTarget);
+      // Subtle cinematic camera roll during lateral sweep
+      camera.rotateZ(Math.cos(simTime * 0.09) * 0.012);
 
-        // Subtle cinematic camera roll during lateral sweep
-        camera.rotateZ(Math.cos(simTime * 0.09) * 0.012);
+      renderer.render(scene, camera);
 
-        renderer.render(scene, camera);
-
-        if (!hasRenderedFirstFrame) {
-          hasRenderedFirstFrame = true;
-          setIsReady(true);
-        }
+      if (!hasRenderedFirstFrame) {
+        hasRenderedFirstFrame = true;
+        setIsReady(true);
       }
 
       rafId = requestAnimationFrame(renderFrame);
     };
 
+    const startLoop = () => {
+      if (!rafId && isVisible && isPageVisible) {
+        lastTimestamp = performance.now();
+        rafId = requestAnimationFrame(renderFrame);
+      }
+    };
+
     const observer = new IntersectionObserver(
       (entries) => {
         isVisible = entries[0]?.isIntersecting ?? true;
-        if (isVisible) {
-          lastTimestamp = performance.now();
-        }
+        if (isVisible) startLoop();
       },
       { threshold: 0.01 }
     );
@@ -677,29 +819,29 @@ export default function HeroMountains() {
 
     const handleVisibilityChange = () => {
       isPageVisible = !document.hidden;
-      if (isPageVisible) {
-        lastTimestamp = performance.now();
-      }
+      if (isPageVisible) startLoop();
     };
     document.addEventListener("visibilitychange", handleVisibilityChange);
 
     const handleContextLost = (e: Event) => {
       e.preventDefault();
-      cancelAnimationFrame(rafId);
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
       setWebglFailed(true);
     };
     canvas.addEventListener("webglcontextlost", handleContextLost);
 
-    rafId = requestAnimationFrame(renderFrame);
+    startLoop();
 
     return () => {
-      cancelAnimationFrame(rafId);
+      if (rafId) cancelAnimationFrame(rafId);
       observer.disconnect();
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("resize", handleResize);
       canvas.removeEventListener("webglcontextlost", handleContextLost);
 
+      heightMapTex.dispose();
       skyGeo.dispose();
       skyMat.dispose();
       terrainGeo.dispose();
@@ -714,10 +856,12 @@ export default function HeroMountains() {
 
   if (webglFailed) {
     return (
-      <img
-        src="/images/hero-bg.png"
+      <Image
+        src="/images/hero-bg.webp"
         alt="Cinematic Mountains Background"
-        className="absolute inset-0 w-full h-full object-cover select-none pointer-events-none"
+        fill
+        priority
+        className="object-cover select-none pointer-events-none"
       />
     );
   }

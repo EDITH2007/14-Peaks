@@ -42,11 +42,7 @@ export default function CustomCursor() {
       if (!target) return;
 
       const isInteractive =
-        target.closest("button") ||
-        target.closest("a") ||
-        target.closest("[role='button']") ||
-        target.closest(".interactive") ||
-        window.getComputedStyle(target).cursor === "pointer";
+        target.closest("button, a, [role='button'], .interactive, input, select");
 
       if (isInteractive) {
         setHovered(true);

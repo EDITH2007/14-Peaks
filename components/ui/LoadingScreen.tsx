@@ -9,15 +9,15 @@ export default function LoadingScreen() {
   useEffect(() => {
     // Disable scrolling on body while loading
     document.body.style.overflow = "hidden";
-    
+
     const timer = setTimeout(() => {
       setShow(false);
-      document.body.style.overflow = "unset";
-    }, 1800);
+      document.body.style.overflow = "";
+    }, 850);
 
     return () => {
       clearTimeout(timer);
-      document.body.style.overflow = "unset";
+      document.body.style.overflow = "";
     };
   }, []);
 
@@ -27,7 +27,7 @@ export default function LoadingScreen() {
         <motion.div
           className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#0B0F1A]"
           exit={{ opacity: 0, y: -20 }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
         >
           {/* Subtle glowing alpenglow background spot */}
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full bg-gradient-to-tr from-alpenglow-rose/10 to-alpenglow-amber/10 blur-[120px] pointer-events-none" />
@@ -57,7 +57,7 @@ export default function LoadingScreen() {
                 strokeLinejoin="round"
                 initial={{ pathLength: 0, opacity: 0 }}
                 animate={{ pathLength: 1, opacity: 1 }}
-                transition={{ duration: 1.4, ease: "easeInOut" }}
+                transition={{ duration: 0.75, ease: "easeInOut" }}
               />
 
               {/* Internal ridge detail */}
@@ -69,7 +69,7 @@ export default function LoadingScreen() {
                 strokeLinecap="round"
                 initial={{ pathLength: 0, opacity: 0 }}
                 animate={{ pathLength: 1, opacity: 0.8 }}
-                transition={{ delay: 0.5, duration: 1.0, ease: "easeInOut" }}
+                transition={{ delay: 0.25, duration: 0.55, ease: "easeInOut" }}
               />
             </svg>
 
@@ -77,7 +77,7 @@ export default function LoadingScreen() {
             <motion.h1
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.8, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ delay: 0.35, duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
               className="mt-6 font-bebas text-3xl tracking-[0.25em] text-ice text-center uppercase"
             >
               Summit Atlas
@@ -86,7 +86,7 @@ export default function LoadingScreen() {
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 0.4 }}
-              transition={{ delay: 1.1, duration: 0.6 }}
+              transition={{ delay: 0.5, duration: 0.4 }}
               className="mt-2 text-center"
             >
               <span className="text-[10px] font-sans tracking-[0.35em] text-glacier-bright uppercase">
@@ -99,7 +99,7 @@ export default function LoadingScreen() {
               <motion.div
                 initial={{ left: "-100%" }}
                 animate={{ left: "100%" }}
-                transition={{ duration: 1.6, ease: "easeInOut", repeat: 0 }}
+                transition={{ duration: 0.85, ease: "easeInOut", repeat: 0 }}
                 className="absolute inset-0 w-1/2 bg-gradient-to-r from-transparent via-alpenglow-amber to-transparent h-full"
               />
             </div>

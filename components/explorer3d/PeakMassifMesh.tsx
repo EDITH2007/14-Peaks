@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Html, Line } from "@react-three/drei";
 import * as THREE from "three";
@@ -144,6 +144,12 @@ export default function PeakMassifMesh({
       offsetDist: Math.sqrt(dx * dx + dz * dz),
     };
   }, [peak, peakDem, region, displayX, displayZ, trueX, trueZ]);
+
+  useEffect(() => {
+    return () => {
+      geometry.dispose();
+    };
+  }, [geometry]);
 
   const uniforms = useMemo(
     () => ({
@@ -318,12 +324,12 @@ export default function PeakMassifMesh({
         >
           <div
             className={cn(
-              "rounded border font-sans tracking-widest uppercase whitespace-nowrap transition-all duration-300 shadow-lg flex flex-col items-center backdrop-blur-md",
+              "rounded border font-sans tracking-widest uppercase whitespace-nowrap transition-all duration-300 shadow-lg flex flex-col items-center",
               isSelected
-                ? "px-3 py-1.5 bg-night-sky/90 text-alpenglow-amber border-alpenglow-amber/70 text-[10px] font-semibold scale-105"
+                ? "px-3 py-1.5 bg-night-sky/90 backdrop-blur-md text-alpenglow-amber border-alpenglow-amber/70 text-[10px] font-semibold scale-105"
                 : isHovered
-                  ? "px-2.5 py-1 bg-night-surface/95 text-alpenglow-rose border-alpenglow-rose/50 text-[9px] font-medium scale-105"
-                  : "px-2 py-0.5 bg-[#0B0F1A]/80 text-ice/75 border-white/10 text-[8px]"
+                  ? "px-2.5 py-1 bg-night-surface/95 backdrop-blur-md text-alpenglow-rose border-alpenglow-rose/50 text-[9px] font-medium scale-105"
+                  : "px-2 py-0.5 bg-[#0B0F1A]/90 text-ice/75 border-white/10 text-[8px]"
             )}
           >
             <div className="flex items-center space-x-1.5">

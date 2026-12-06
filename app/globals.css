@@ -55,7 +55,9 @@ body {
   opacity: 0.025;
   pointer-events: none;
   z-index: 9999;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 200px 200px;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
 }
 
 /* Glassmorphism glass card styling */
@@ -72,13 +74,15 @@ body {
 
 .glass-panel-hover:hover {
   background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(111, 184, 217, 0.2); /* glacier.bright */
+  border-color: rgba(111, 184, 217, 0.2);
+  /* glacier.bright */
   box-shadow: 0 0 30px rgba(111, 184, 217, 0.05);
 }
 
 /* Text selections */
 ::selection {
-  background: rgba(232, 167, 92, 0.3); /* alpenglow.amber */
+  background: rgba(232, 167, 92, 0.3);
+  /* alpenglow.amber */
   color: #F4F7FA;
 }
 
@@ -104,6 +108,7 @@ body {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -113,4 +118,3 @@ body {
 .bg-radial-vignette {
   background: radial-gradient(circle at center, rgba(11, 15, 26, 0.15) 0%, rgba(11, 15, 26, 0.8) 100%);
 }
-

@@ -11,21 +11,21 @@ export default function Footer() {
     <footer className="relative bg-night-surface border-t border-white/5 pt-24 pb-12 mt-20 overflow-hidden">
       {/* Dynamic double-layered SVG peak ridges at top of footer */}
       <div className="absolute top-0 left-0 right-0 h-24 overflow-hidden pointer-events-none -translate-y-[99%]">
-        <svg 
-          viewBox="0 0 1440 120" 
-          className="w-full h-full fill-night-surface stroke-white/5 stroke-[0.5px]" 
+        <svg
+          viewBox="0 0 1440 120"
+          className="w-full h-full fill-night-surface stroke-white/5 stroke-[0.5px]"
           preserveAspectRatio="none"
         >
           {/* Back ridge - darker, slower slope */}
-          <path 
-            d="M0,120 L180,90 L420,110 L680,60 L920,100 L1180,75 L1320,105 L1440,95 L1440,120 L0,120 Z" 
-            fill="#0F1424" 
-            opacity="0.5" 
+          <path
+            d="M0,120 L180,90 L420,110 L680,60 L920,100 L1180,75 L1320,105 L1440,95 L1440,120 L0,120 Z"
+            fill="#0F1424"
+            opacity="0.5"
           />
           {/* Front ridge - matches night-surface */}
-          <path 
-            d="M0,120 L100,100 L250,70 L480,105 L620,55 L810,115 L980,80 L1150,110 L1280,65 L1440,100 L1440,120 L0,120 Z" 
-            fill="#111827" 
+          <path
+            d="M0,120 L100,100 L250,70 L480,105 L620,55 L810,115 L980,80 L1150,110 L1280,65 L1440,100 L1440,120 L0,120 Z"
+            fill="#111827"
           />
         </svg>
       </div>
@@ -50,7 +50,7 @@ export default function Footer() {
             <Compass className="w-5 h-5 text-alpenglow-rose" />
             <span className="font-bebas text-xl tracking-[0.2em]">SUMMIT ATLAS</span>
           </div>
-          
+
           <p className="text-xs text-ice/30 font-sans tracking-wider md:text-right">
             Interactive World&apos;s Highest Peaks Experience. Built with Next.js, Framer Motion, and Three.js.
           </p>
@@ -65,9 +65,11 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 mt-16 pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center text-[10px] text-ice/20 tracking-widest font-sans uppercase">
+      <div className="max-w-7xl mx-auto px-6 mt-16 pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-2 text-[10px] text-ice/30 tracking-widest font-sans uppercase">
         <p>© 2026 Summit Atlas. All peak data sourced from historical expedition archives.</p>
-        <p className="mt-2 md:mt-0">Expedition Grade Portfolio Project</p>
+        <p className="text-ice/45">
+          Made by <span className="text-alpenglow-amber font-semibold">SOMENDRA NARAYAN KUSHWAHA</span>
+        </p>
       </div>
     </footer>
   );

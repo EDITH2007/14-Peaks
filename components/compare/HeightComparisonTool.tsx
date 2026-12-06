@@ -210,6 +210,7 @@ export default function HeightComparisonTool({
                 </div>
                 <input
                   type="range"
+                  aria-label="Set altitude in meters"
                   min="0"
                   max="9000"
                   value={altitude}
@@ -254,8 +255,9 @@ export default function HeightComparisonTool({
           {/* Compare dropdowns */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="space-y-2">
-              <label className="text-[10px] font-sans tracking-widest text-ice/40 uppercase">Compare Peak A</label>
+              <label htmlFor="compare-peak-a" className="text-[10px] font-sans tracking-widest text-ice/40 uppercase">Compare Peak A</label>
               <select
+                id="compare-peak-a"
                 value={compareA}
                 onChange={(e) => setCompareA(e.target.value)}
                 className="w-full bg-night-surface border border-white/10 rounded px-4 py-3 text-sm font-sans text-ice focus:outline-none focus:border-glacier-bright"
@@ -266,8 +268,9 @@ export default function HeightComparisonTool({
               </select>
             </div>
             <div className="space-y-2">
-              <label className="text-[10px] font-sans tracking-widest text-ice/40 uppercase">Compare Peak B</label>
+              <label htmlFor="compare-peak-b" className="text-[10px] font-sans tracking-widest text-ice/40 uppercase">Compare Peak B</label>
               <select
+                id="compare-peak-b"
                 value={compareB}
                 onChange={(e) => setCompareB(e.target.value)}
                 className="w-full bg-night-surface border border-white/10 rounded px-4 py-3 text-sm font-sans text-ice focus:outline-none focus:border-glacier-bright"

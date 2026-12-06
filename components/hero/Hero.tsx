@@ -1,10 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { EASE_CINEMATIC } from "@/lib/animations";
-import HeroMountains from "./HeroMountains";
+
+const HeroMountains = dynamic(() => import("./HeroMountains"), {
+  ssr: false,
+  loading: () => (
+    <div className="absolute inset-0 w-full h-full bg-night-sky" aria-hidden="true" />
+  ),
+});
 
 const SCRAMBLE_ALPHA = "ABCDEFGHJKLNOPQRSTUVXYZ";
 const SCRAMBLE_DIGITS = "0123456789";
@@ -19,8 +26,8 @@ function getScrambleGlyph(targetChar: string): string {
  */
 function ScrambledText({
   text,
-  delay = 2050,
-  duration = 1050,
+  delay = 950,
+  duration = 950,
 }: {
   text: string;
   delay?: number;
@@ -128,11 +135,13 @@ function ScrambledText({
 }
 
 // Micro-counter utility
-function CountUp({ end, duration = 1500, suffix = "" }: { end: number; duration?: number; suffix?: string }) {
+function CountUp({ end, duration = 1200, suffix = "" }: { end: number; duration?: number; suffix?: string }) {
   const [count, setCount] = useState(0);
 
   useEffect(() => {
     let startTime: number | null = null;
+    let rafId: number | null = null;
+
     const animate = (timestamp: number) => {
       if (!startTime) startTime = timestamp;
       const progress = timestamp - startTime;
@@ -143,7 +152,7 @@ function CountUp({ end, duration = 1500, suffix = "" }: { end: number; duration?
       setCount(Math.floor(easedPercent * end));
 
       if (progress < duration) {
-        requestAnimationFrame(animate);
+        rafId = requestAnimationFrame(animate);
       } else {
         setCount(end);
       }
@@ -151,111 +160,140 @@ function CountUp({ end, duration = 1500, suffix = "" }: { end: number; duration?
 
     // Delay start to sync with loading screen finish
     const startDelay = setTimeout(() => {
-      requestAnimationFrame(animate);
-    }, 1800);
+      rafId = requestAnimationFrame(animate);
+    }, 850);
 
-    return () => clearTimeout(startDelay);
+    return () => {
+      clearTimeout(startDelay);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
   }, [end, duration]);
 
   return <span className="font-bebas tabular-nums text-alpenglow-amber">{count.toLocaleString()}{suffix}</span>;
 }
 
 export default function Hero() {
+  const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
+    const section = sectionRef.current;
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!section || !canvas) return;
+
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReducedMotion) return;
 
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let animationId: number;
+    let animationId = 0;
+    let isHeroVisible = true;
+    let isPageVisible = !document.hidden;
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
-    // Responsive resize
     const handleResize = () => {
       width = canvas.width = window.innerWidth;
       height = canvas.height = window.innerHeight;
     };
-    window.addEventListener("resize", handleResize);
+    window.addEventListener("resize", handleResize, { passive: true });
 
-    // Particle class
-    class SnowParticle {
+    interface SnowParticle {
       x: number;
       y: number;
       size: number;
       speedX: number;
       speedY: number;
-      opacity: number;
-      color: string;
-
-      constructor() {
-        this.x = Math.random() * width;
-        this.y = Math.random() * height;
-        // Make particles larger (1.0px to 4.5px) for a more pronounced snowfall effect
-        this.size = Math.random() * 3.5 + 1.0;
-        // speed depends on size to simulate parallax depth (larger/closer falls faster)
-        this.speedX = (Math.random() * 1.5 + 0.5) * (this.size * 0.4); // Wind blowing rightwards
-        this.speedY = (Math.random() * 1.2 + 0.8) * (this.size * 0.5); // Drifting down
-        this.opacity = Math.random() * 0.4 + 0.3;
-
-        // Blend glacier blue and alpenglow rose/gold into snow dust
-        const isWarm = Math.random() > 0.6;
-        this.color = isWarm
-          ? `rgba(217, 122, 108, ${this.opacity})` // alpenglow rose
-          : `rgba(244, 247, 250, ${this.opacity})`; // ice white
-      }
-
-      update() {
-        this.x += this.speedX;
-        this.y += this.speedY;
-
-        // Reset if particles blow off-screen
-        if (this.x > width) {
-          this.x = 0;
-          this.y = Math.random() * height;
-        }
-        if (this.y > height) {
-          this.y = 0;
-          this.x = Math.random() * width;
-        }
-      }
-
-      draw() {
-        if (!ctx) return;
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-        ctx.fillStyle = this.color;
-        ctx.fill();
-      }
+      isWarm: boolean;
     }
 
-    const particles: SnowParticle[] = [];
-    const particleCount = Math.min(Math.floor(width / 10), 160); // Scale count with screen size
-    for (let i = 0; i < particleCount; i++) {
-      particles.push(new SnowParticle());
-    }
+    const isMobile = width < 768 || window.matchMedia("(pointer: coarse)").matches;
+    const particleCount = isMobile ? 45 : Math.min(Math.floor(width / 14), 110);
+    const particles: SnowParticle[] = Array.from({ length: particleCount }, () => {
+      const size = Math.random() * 3.0 + 1.0;
+      return {
+        x: Math.random() * width,
+        y: Math.random() * height,
+        size,
+        speedX: (Math.random() * 1.4 + 0.5) * (size * 0.4),
+        speedY: (Math.random() * 1.1 + 0.8) * (size * 0.5),
+        isWarm: Math.random() > 0.6,
+      };
+    });
 
-    // Animation Loop
     const draw = () => {
+      if (!isHeroVisible || !isPageVisible) {
+        animationId = 0;
+        return;
+      }
+
       ctx.clearRect(0, 0, width, height);
 
-      // Update and draw particles over the transparent canvas overlay
-      particles.forEach((p) => {
-        p.update();
-        p.draw();
-      });
+      // Update positions & batch draw into 2 path fills (ice white + alpenglow rose)
+      ctx.fillStyle = "rgba(244, 247, 250, 0.5)";
+      ctx.beginPath();
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.speedX;
+        p.y += p.speedY;
+        if (p.x > width) {
+          p.x = 0;
+          p.y = Math.random() * height;
+        }
+        if (p.y > height) {
+          p.y = 0;
+          p.x = Math.random() * width;
+        }
+        if (!p.isWarm) {
+          ctx.moveTo(p.x + p.size, p.y);
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        }
+      }
+      ctx.fill();
+
+      ctx.fillStyle = "rgba(217, 122, 108, 0.48)";
+      ctx.beginPath();
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        if (p.isWarm) {
+          ctx.moveTo(p.x + p.size, p.y);
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        }
+      }
+      ctx.fill();
 
       animationId = requestAnimationFrame(draw);
     };
 
-    draw();
+    const startLoop = () => {
+      if (!animationId && isHeroVisible && isPageVisible) {
+        animationId = requestAnimationFrame(draw);
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isHeroVisible = entries[0]?.isIntersecting ?? true;
+        if (isHeroVisible) startLoop();
+      },
+      { threshold: 0.01 }
+    );
+    observer.observe(section);
+
+    const handleVisibility = () => {
+      isPageVisible = !document.hidden;
+      if (isPageVisible) startLoop();
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    startLoop();
 
     return () => {
       window.removeEventListener("resize", handleResize);
-      cancelAnimationFrame(animationId);
+      document.removeEventListener("visibilitychange", handleVisibility);
+      observer.disconnect();
+      if (animationId) cancelAnimationFrame(animationId);
     };
   }, []);
 
@@ -271,7 +309,7 @@ export default function Hero() {
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
-      transition: { staggerChildren: 0.15, delayChildren: 1.9 }
+      transition: { staggerChildren: 0.12, delayChildren: 0.85 }
     }
   };
 
@@ -280,12 +318,12 @@ export default function Hero() {
     visible: {
       opacity: 1,
       y: 0,
-      transition: { duration: 1.2, ease: EASE_CINEMATIC }
+      transition: { duration: 1.0, ease: EASE_CINEMATIC }
     }
   };
 
   return (
-    <section id="hero" className="relative w-full h-screen overflow-hidden flex flex-col justify-between">
+    <section ref={sectionRef} id="hero" className="relative w-full h-screen overflow-hidden flex flex-col justify-between">
       {/* Live Cinematic 3D Mountain Range */}
       <HeroMountains />
 
@@ -348,7 +386,7 @@ export default function Hero() {
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 2.5, duration: 1.0, ease: EASE_CINEMATIC }}
+            transition={{ delay: 1.15, duration: 0.85, ease: EASE_CINEMATIC }}
             className="flex flex-wrap items-center gap-x-6 gap-y-4 md:space-x-12 md:gap-y-0"
           >
             <div className="space-y-1">
@@ -379,8 +417,8 @@ export default function Hero() {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{
-              delay: 2.8,
-              duration: 0.8,
+              delay: 1.35,
+              duration: 0.7,
               y: {
                 repeat: Infinity,
                 repeatType: "reverse",

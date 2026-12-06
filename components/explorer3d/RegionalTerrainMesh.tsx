@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { RegionDem } from "@/lib/dem";
@@ -144,6 +144,13 @@ export default function RegionalTerrainMesh({
 
     return { topGeometry: geom, plinthGeometry: plinth };
   }, [region]);
+
+  useEffect(() => {
+    return () => {
+      topGeometry.dispose();
+      plinthGeometry.dispose();
+    };
+  }, [topGeometry, plinthGeometry]);
 
   const uniforms = useMemo(
     () => ({

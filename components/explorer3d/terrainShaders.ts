@@ -68,7 +68,7 @@ export const TERRAIN_FRAGMENT_SHADER = /* glsl */ `
     float sum = 0.0;
     float amp = 0.52;
     mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 3; i++) {
       float n = vnoise(p);
       float r = 1.0 - abs(n * 2.0 - 1.0);
       sum += (r * r) * amp;
@@ -94,16 +94,19 @@ export const TERRAIN_FRAGMENT_SHADER = /* glsl */ `
     // Base geometric normal from real NASA/SRTM DEM
     vec3 baseN = normalize(vNormal);
 
-    // Procedural high-frequency rock crag & snow-drift normal perturbation
-    // Gives razor-sharp alpine ridges & couloirs even when zoomed right up to a summit
+    // Procedural high-frequency rock crag & snow-drift normal perturbation (skipped at distance)
     vec2 noiseCoord = vWorldPos.xz * mix(2.2, 6.5, uIsMassif);
-    float eps = 0.035;
-    float dC = ridgedDetail(noiseCoord);
-    float dX = ridgedDetail(noiseCoord + vec2(eps, 0.0));
-    float dZ = ridgedDetail(noiseCoord + vec2(0.0, eps));
     float detailStrength = mix(0.28, 0.48, uIsMassif) * (1.0 - smoothstep(18.0, 42.0, dist));
-    vec3 microPerturb = vec3((dC - dX) / eps, 0.0, (dC - dZ) / eps) * detailStrength * 0.075;
-    vec3 N = normalize(baseN + microPerturb);
+    float dC = 0.45;
+    vec3 N = baseN;
+    if (detailStrength > 0.01) {
+      float eps = 0.035;
+      dC = ridgedDetail(noiseCoord);
+      float dX = ridgedDetail(noiseCoord + vec2(eps, 0.0));
+      float dZ = ridgedDetail(noiseCoord + vec2(0.0, eps));
+      vec3 microPerturb = vec3((dC - dX) / eps, 0.0, (dC - dZ) / eps) * detailStrength * 0.075;
+      N = normalize(baseN + microPerturb);
+    }
 
     float NdotL = max(dot(N, L), 0.0);
     float flatness = clamp(N.y, 0.0, 1.0);

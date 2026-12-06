@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useRef } from "react";
+import Image from "next/image";
 import { ArrowRight, Skull, ShieldCheck, AlertTriangle, Compass, Info } from "lucide-react";
 import { Peak } from "@/data/peaks";
 import { cn, formatHeight } from "@/lib/utils";
@@ -12,27 +13,32 @@ interface PeakCardProps {
 }
 
 export default function PeakCard({ peak, onSelect }: PeakCardProps) {
-  const [rotateX, setRotateX] = useState(0);
-  const [rotateY, setRotateY] = useState(0);
+  const cardRef = useRef<HTMLDivElement>(null);
 
-  const weather = getPeakWeather(peak.id, peak.heightMeters);
+  const weather = useMemo(
+    () => getPeakWeather(peak.id, peak.heightMeters),
+    [peak.id, peak.heightMeters]
+  );
 
-  // 3D tilt-on-hover handler
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const card = e.currentTarget;
+  // 3D tilt-on-hover handler via direct DOM transform (zero React re-renders)
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const card = cardRef.current;
+    if (!card || e.pointerType === "touch") return;
     const box = card.getBoundingClientRect();
     const x = e.clientX - box.left - box.width / 2;
     const y = e.clientY - box.top - box.height / 2;
 
-    // Smooth angle calculations (max 8 degrees tilt)
     const maxTilt = 8;
-    setRotateY((x / (box.width / 2)) * maxTilt);
-    setRotateX(-(y / (box.height / 2)) * maxTilt);
+    const ry = (x / (box.width / 2)) * maxTilt;
+    const rx = -(y / (box.height / 2)) * maxTilt;
+    card.style.transform = `perspective(1000px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
   };
 
-  const handleMouseLeave = () => {
-    setRotateX(0);
-    setRotateY(0);
+  const handlePointerLeave = () => {
+    const card = cardRef.current;
+    if (card) {
+      card.style.transform = "perspective(1000px) rotateX(0deg) rotateY(0deg)";
+    }
   };
 
   // Custom visual components for each peak in the Bento Grid
@@ -719,15 +725,16 @@ export default function PeakCard({ peak, onSelect }: PeakCardProps) {
 
   return (
     <div
+      ref={cardRef}
       onClick={() => onSelect(peak)}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
       style={{
         transformStyle: "preserve-3d",
-        transform: `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`,
+        transform: "perspective(1000px) rotateX(0deg) rotateY(0deg)",
       }}
       className={cn(
-        "group relative rounded-xl border border-white/5 bg-white/[0.02] p-6 overflow-hidden flex flex-col justify-between cursor-pointer transition-all duration-500 hover:border-white/15 hover:shadow-[0_0_35px_rgba(232,167,92,0.03)] h-full w-full select-none",
+        "group relative rounded-xl border border-white/5 bg-white/[0.02] p-6 overflow-hidden flex flex-col justify-between cursor-pointer transition-[border-color,box-shadow] duration-500 hover:border-white/15 hover:shadow-[0_0_35px_rgba(232,167,92,0.03)] h-full w-full select-none",
         peak.id === "annapurna" ? "border-risk/20 hover:border-risk/50 hover:shadow-[0_0_35px_rgba(180,72,62,0.08)]" : ""
       )}
     >
@@ -741,14 +748,18 @@ export default function PeakCard({ peak, onSelect }: PeakCardProps) {
 
       {/* Actual Mountain Photo Background with transitions */}
       <div
-        className="absolute inset-0 z-0 pointer-events-none overflow-hidden transition-all duration-700 ease-[0.16,1,0.3,1] group-hover:scale-105"
+        className="absolute inset-0 z-0 pointer-events-none overflow-hidden transition-transform duration-700 ease-[0.16,1,0.3,1] group-hover:scale-105"
         style={{ transform: "translateZ(-10px)" }}
       >
-        <img
+        <Image
           src={peak.imageUrl}
           alt={peak.name}
+          fill
+          loading="lazy"
+          quality={75}
+          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 25vw"
           className={cn(
-            "w-full h-full object-cover opacity-50 group-hover:opacity-75 transition-all duration-700 ease-out contrast-110 brightness-[0.7] group-hover:brightness-[0.8]",
+            "object-cover opacity-50 group-hover:opacity-75 transition-all duration-700 ease-out contrast-110 brightness-[0.7] group-hover:brightness-[0.8]",
             peak.id === "gasherbrum-i" ? "blur-[6px] group-hover:blur-0 transition-all duration-700" : ""
           )}
         />

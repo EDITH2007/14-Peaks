@@ -249,9 +249,6 @@ async function main() {
   const outDir = path.resolve(process.cwd(), "public", "dem");
   fs.mkdirSync(outDir, { recursive: true });
 
-  const chunks = [];
-  let byteOffset = 0;
-
   console.log("Fetching regional Himalaya & Karakoram DEM...");
   const regionElev = new Float32Array(REGION_BOUNDS.cols * REGION_BOUNDS.rows);
   for (let r = 0; r < REGION_BOUNDS.rows; r++) {
