@@ -94,6 +94,9 @@ export default function HeightComparisonTool({
   const ascentDiff = Math.abs(peakA.firstAscent.year - peakB.firstAscent.year);
   const olderAscentName = peakA.firstAscent.year < peakB.firstAscent.year ? peakA.name : peakB.name;
 
+  const altitudePercent = (altitude / 9000) * 100;
+  const deathZonePercent = (8000 / 9000) * 100;
+
   return (
     <section id="comparison" className="py-16 md:py-24 bg-night-sky border-t border-white/5 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
@@ -116,87 +119,287 @@ export default function HeightComparisonTool({
           
           {/* Chart Container (Takes 3 cols on desktop) */}
           <div className="lg:col-span-3 space-y-5 sm:space-y-6">
-            <div className="flex items-center justify-between md:hidden text-[10px] font-sans tracking-widest text-ice/40 uppercase">
-              <span>Swipe chart horizontally</span>
-              <span className="text-alpenglow-amber">{peakA.name.split(" ")[0]} vs {peakB.name.split(" ")[0]}</span>
+            {/* Active Comparison Summary Strip */}
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-sans tracking-widest uppercase">
+              <span className="text-ice/40">Tap any peak to compare</span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-glacier-bright font-semibold">{peakA.name}</span>
+                <span className="text-ice/35 lowercase">vs</span>
+                <span className="text-alpenglow-amber font-semibold">{peakB.name}</span>
+              </div>
             </div>
-            <div className="overflow-x-auto no-scrollbar touch-pan-x -mx-4 px-4 sm:-mx-6 sm:px-6 md:mx-0 md:px-0">
-              <div className="relative h-[300px] sm:h-[320px] md:h-[400px] border-b border-l border-white/10 pl-4 pb-6 md:pb-2 pt-8 flex items-end justify-between min-w-[600px] md:min-w-0 w-full">
-                
-                {/* Horizontal Altitude Ruler Line */}
-                <div 
-                  className="absolute left-0 right-0 border-t border-dashed border-alpenglow-rose/60 z-20 flex items-center transition-all duration-300 pointer-events-none"
-                  style={{
-                    bottom: `${(altitude / 9000) * 100}%`,
-                  }}
+
+            {/* Mobile Graph: Full-width Horizontal Bar Chart (no horizontal scroll, full peak names) */}
+            <div className="md:hidden bg-white/[0.015] border border-white/10 rounded-lg p-3 sm:p-4 space-y-3">
+              {/* Mobile Scale Header & Live Altitude Pill */}
+              <div className="relative px-2.5 pt-6 pb-1 border border-transparent border-b-white/10">
+                {/* Floating Altitude Badge aligned with bar track */}
+                <div
+                  className={cn(
+                    "absolute top-0 z-20 bg-alpenglow-rose text-night-sky text-[9px] font-mono font-bold px-2 py-0.5 rounded tracking-wider shadow-md whitespace-nowrap transition-all duration-150",
+                    altitude < 1200 ? "translate-x-0" : altitude > 7800 ? "-translate-x-full" : "-translate-x-1/2"
+                  )}
+                  style={{ left: `calc(11px + (100% - 22px) * ${altitude / 9000})` }}
                 >
-                  <div className="bg-alpenglow-rose text-night-sky text-[9px] font-sans font-bold px-2 py-0.5 rounded-r tracking-wider uppercase shadow-md sticky left-0 z-30">
-                    {altitude.toLocaleString()}m
-                  </div>
+                  {altitude.toLocaleString()}m
                 </div>
 
-                {/* Grid lines */}
-                {[3000, 6000, 8000].map((h) => (
-                  <div 
-                    key={h}
-                    className="absolute left-0 right-0 border-t border-white/[0.03] pointer-events-none"
-                    style={{ bottom: `${(h / 9000) * 100}%` }}
+                {/* Scale Axis Labels */}
+                <div className="relative h-4 text-[9px] font-mono text-ice/35">
+                  <span className="absolute left-0">0m</span>
+                  <span className="absolute -translate-x-1/2" style={{ left: `${(3000 / 9000) * 100}%` }}>
+                    3k
+                  </span>
+                  <span className="absolute -translate-x-1/2" style={{ left: `${(6000 / 9000) * 100}%` }}>
+                    6k
+                  </span>
+                  <span
+                    className="absolute -translate-x-1/2 text-alpenglow-rose/80 font-semibold"
+                    style={{ left: `${deathZonePercent}%` }}
                   >
-                    <span className="absolute left-2 -translate-y-full text-[8px] font-sans text-ice/20 tracking-wider">
-                      {h}m {h === 8000 && "— DEATH ZONE"}
-                    </span>
-                  </div>
-                ))}
+                    8k
+                  </span>
+                  <span className="absolute right-0">9k</span>
+                </div>
+              </div>
 
-                {/* Vertical Bars */}
+              {/* 14 Peak Horizontal Bars */}
+              <div className="relative space-y-1.5">
+                {/* Continuous vertical Death Zone reference line */}
+                <div
+                  className="absolute top-0 bottom-0 border-l border-dashed border-alpenglow-rose/30 pointer-events-none z-0"
+                  style={{ left: `calc(11px + (100% - 22px) * ${deathZonePercent / 100})` }}
+                />
+
+                {/* Continuous vertical live Altitude Marker line */}
+                <div
+                  className="absolute top-0 bottom-0 border-l-2 border-dashed border-alpenglow-rose/80 pointer-events-none z-20 transition-all duration-150"
+                  style={{ left: `calc(11px + (100% - 22px) * ${altitudePercent / 100})` }}
+                />
+
                 {peaks.map((peak) => {
-                  const heightPercent = (peak.heightMeters / 9000) * 100;
+                  const widthPercent = (peak.heightMeters / 9000) * 100;
                   const isActive = peak.heightMeters >= altitude;
-                  const isCompared = peak.id === compareA || peak.id === compareB;
+                  const isA = peak.id === compareA;
+                  const isB = peak.id === compareB;
+                  const isCompared = isA || isB;
 
                   return (
-                    <div
+                    <button
+                      type="button"
                       key={peak.id}
                       onClick={() => selectPeakForCompare(peak.id)}
-                      className="group flex flex-col items-center justify-end h-full flex-1 mx-0.5 md:mx-1 cursor-pointer relative"
+                      aria-pressed={isCompared}
+                      className={cn(
+                        "w-full text-left rounded-md px-2.5 py-2 transition-colors relative z-10 border touch-manipulation",
+                        isCompared
+                          ? "bg-white/[0.04] border-alpenglow-amber/40"
+                          : "bg-transparent border-transparent hover:bg-white/[0.02]"
+                      )}
                     >
-                      {/* Bar graphic */}
-                      <div 
-                        className="w-full rounded-t transition-all duration-500 relative"
-                        style={{
-                          height: `calc(${heightPercent}% - 28px)`,
-                        }}
-                      >
-                        {/* Tooltip on hover */}
-                        <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 absolute -top-10 left-1/2 -translate-x-1/2 bg-night-surface border border-white/10 px-2 py-1 rounded text-[10px] text-ice tracking-wider whitespace-nowrap z-30 pointer-events-none">
-                          {peak.name}: {peak.heightMeters}m
-                        </div>
-
-                        {/* Bar Fill Gradient */}
-                        <div 
-                          className={cn(
-                            "absolute inset-0 rounded-t transition-all duration-500",
-                            isActive
-                              ? "bg-gradient-to-t from-alpenglow-rose/60 to-alpenglow-amber"
-                              : "bg-gradient-to-t from-glacier-deep/40 to-glacier-bright/60 opacity-30"
+                      <div className="flex items-center justify-between gap-2 mb-1.5">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <span className="text-[10px] font-mono text-ice/35 tabular-nums w-4 shrink-0">
+                            {String(peak.rank).padStart(2, "0")}
+                          </span>
+                          <span
+                            className={cn(
+                              "text-xs font-sans tracking-wide truncate",
+                              isCompared ? "text-alpenglow-amber font-semibold" : isActive ? "text-ice font-medium" : "text-ice/50"
+                            )}
+                          >
+                            {peak.name}
+                          </span>
+                          {isA && (
+                            <span className="px-1.5 py-0.5 text-[9px] font-mono font-bold rounded bg-glacier-bright/20 text-glacier-bright border border-glacier-bright/30 shrink-0">
+                              A
+                            </span>
                           )}
-                        />
-
-                        {/* Selected Outline */}
-                        {isCompared && (
-                          <div className="absolute inset-x-[-2px] inset-y-[-2px] border border-alpenglow-amber rounded-t animate-pulse pointer-events-none" />
-                        )}
-                      </div>
-
-                      {/* Label Wrapper */}
-                      <div className="h-7 w-full flex items-center justify-center shrink-0">
-                        <span className={cn(
-                          "text-[9px] font-sans tracking-widest origin-left rotate-45 md:rotate-0 text-center block max-w-full truncate",
-                          isCompared ? "text-alpenglow-amber font-bold" : isActive ? "text-ice" : "text-ice/30"
-                        )}>
-                          {peak.name.split(" ")[0]}
+                          {isB && (
+                            <span className="px-1.5 py-0.5 text-[9px] font-mono font-bold rounded bg-alpenglow-amber/20 text-alpenglow-amber border border-alpenglow-amber/30 shrink-0">
+                              B
+                            </span>
+                          )}
+                        </div>
+                        <span
+                          className={cn(
+                            "text-xs font-mono tabular-nums shrink-0",
+                            isActive ? "text-alpenglow-amber" : "text-ice/45"
+                          )}
+                        >
+                          {peak.heightMeters.toLocaleString()}m
                         </span>
                       </div>
+
+                      {/* Horizontal Track (0m to 9,000m) */}
+                      <div className="relative h-2.5 w-full rounded-full bg-white/[0.06] overflow-hidden">
+                        {[3000, 6000].map((h) => (
+                          <div
+                            key={h}
+                            className="absolute top-0 bottom-0 w-px bg-white/10"
+                            style={{ left: `${(h / 9000) * 100}%` }}
+                          />
+                        ))}
+                        <div
+                          className={cn(
+                            "h-full rounded-full transition-all duration-300",
+                            isActive
+                              ? "bg-gradient-to-r from-alpenglow-rose/70 to-alpenglow-amber"
+                              : "bg-gradient-to-r from-glacier-deep/50 to-glacier-bright/60 opacity-45"
+                          )}
+                          style={{ width: `${widthPercent}%` }}
+                        />
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Desktop & Tablet Graph: Vertical Skyline Bar Chart with aligned 0-9,000m scale & full angled names */}
+            <div className="hidden md:block pt-12">
+              <div className="flex items-stretch">
+                {/* Left Y-Axis Scale Gutter */}
+                <div className="w-14 shrink-0 relative h-[340px] pr-2 text-right select-none">
+                  {[0, 3000, 6000, 8000, 9000].map((h) => (
+                    <span
+                      key={h}
+                      className={cn(
+                        "absolute right-2 translate-y-1/2 text-[9px] font-mono tracking-wider whitespace-nowrap",
+                        h === 8000 ? "text-alpenglow-rose font-semibold" : "text-ice/30"
+                      )}
+                      style={{ bottom: `${(h / 9000) * 100}%` }}
+                    >
+                      {h.toLocaleString()}m
+                    </span>
+                  ))}
+                </div>
+
+                {/* Exact 0m-9,000m Plot Area */}
+                <div className="flex-1 relative h-[340px] border-b border-l border-white/10">
+                  {/* Horizontal Gridlines */}
+                  {[3000, 6000, 8000, 9000].map((h) => (
+                    <div
+                      key={h}
+                      className={cn(
+                        "absolute left-0 right-0 border-t pointer-events-none",
+                        h === 8000 ? "border-alpenglow-rose/20" : "border-white/[0.04]"
+                      )}
+                      style={{ bottom: `${(h / 9000) * 100}%` }}
+                    >
+                      {h === 8000 && (
+                        <span className="absolute right-2 -translate-y-full pb-0.5 text-[8px] font-sans tracking-[0.2em] text-alpenglow-rose/60 uppercase">
+                          Death Zone
+                        </span>
+                      )}
+                    </div>
+                  ))}
+
+                  {/* Horizontal Altitude Ruler Line */}
+                  <div
+                    className="absolute left-0 right-0 border-t border-dashed border-alpenglow-rose/75 z-20 transition-all duration-150 pointer-events-none"
+                    style={{ bottom: `${altitudePercent}%` }}
+                  >
+                    <div className="absolute left-0 -translate-y-1/2 bg-alpenglow-rose text-night-sky text-[9px] font-mono font-bold px-2 py-0.5 rounded-r tracking-wider uppercase shadow-md">
+                      {altitude.toLocaleString()}m
+                    </div>
+                  </div>
+
+                  {/* Vertical Peak Bars */}
+                  <div className="absolute inset-0 flex items-end justify-between px-2 gap-1.5 lg:gap-2">
+                    {peaks.map((peak) => {
+                      const heightPercent = (peak.heightMeters / 9000) * 100;
+                      const isActive = peak.heightMeters >= altitude;
+                      const isA = peak.id === compareA;
+                      const isB = peak.id === compareB;
+                      const isCompared = isA || isB;
+
+                      return (
+                        <button
+                          type="button"
+                          key={peak.id}
+                          onClick={() => selectPeakForCompare(peak.id)}
+                          aria-pressed={isCompared}
+                          aria-label={`${peak.name}, ${peak.heightMeters} meters`}
+                          className="group flex flex-col items-center justify-end h-full flex-1 cursor-pointer relative focus:outline-none"
+                        >
+                          {/* Bar Graphic aligned to 0-9,000m */}
+                          <div
+                            className="w-full rounded-t transition-all duration-300 relative"
+                            style={{ height: `${heightPercent}%` }}
+                          >
+                            {/* Hover / Focus Tooltip */}
+                            <div className="opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-200 absolute -top-9 left-1/2 -translate-x-1/2 bg-night-surface border border-white/15 px-2.5 py-1 rounded text-[10px] font-sans text-ice tracking-wider whitespace-nowrap z-30 pointer-events-none shadow-lg">
+                              {peak.name}: <span className="font-mono text-alpenglow-amber">{peak.heightMeters.toLocaleString()}m</span>
+                            </div>
+
+                            {/* Compare A/B Indicator */}
+                            {isCompared && (
+                              <div
+                                className={cn(
+                                  "absolute -top-5 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded text-[8px] font-mono font-bold z-20 pointer-events-none",
+                                  isA
+                                    ? "bg-glacier-bright text-night-sky"
+                                    : "bg-alpenglow-amber text-night-sky"
+                                )}
+                              >
+                                {isA ? "A" : "B"}
+                              </div>
+                            )}
+
+                            {/* Bar Fill Gradient */}
+                            <div
+                              className={cn(
+                                "absolute inset-0 rounded-t transition-all duration-300",
+                                isActive
+                                  ? "bg-gradient-to-t from-alpenglow-rose/60 to-alpenglow-amber"
+                                  : "bg-gradient-to-t from-glacier-deep/40 to-glacier-bright/60 opacity-35"
+                              )}
+                            />
+
+                            {/* Selected Outline */}
+                            {isCompared && (
+                              <div
+                                className={cn(
+                                  "absolute inset-x-[-2px] inset-y-[-2px] border rounded-t pointer-events-none",
+                                  isA ? "border-glacier-bright" : "border-alpenglow-amber"
+                                )}
+                              />
+                            )}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              {/* X-Axis Full Peak Names Row (below chart border so names never clip or distort scale) */}
+              <div className="flex ml-14 px-2 gap-1.5 lg:gap-2 h-24">
+                {peaks.map((peak) => {
+                  const isActive = peak.heightMeters >= altitude;
+                  const isA = peak.id === compareA;
+                  const isB = peak.id === compareB;
+
+                  return (
+                    <div key={peak.id} className="flex-1 relative">
+                      <button
+                        type="button"
+                        onClick={() => selectPeakForCompare(peak.id)}
+                        aria-pressed={isA || isB}
+                        className={cn(
+                          "absolute top-2 right-1/2 origin-top-right -rotate-45 whitespace-nowrap text-right text-[10px] font-sans tracking-wider transition-colors cursor-pointer focus:outline-none",
+                          isA
+                            ? "text-glacier-bright font-bold"
+                            : isB
+                            ? "text-alpenglow-amber font-bold"
+                            : isActive
+                            ? "text-ice/85 hover:text-ice"
+                            : "text-ice/35 hover:text-ice/60"
+                        )}
+                      >
+                        {peak.name}
+                      </button>
                     </div>
                   );
                 })}
@@ -226,7 +429,7 @@ export default function HeightComparisonTool({
                   min="0"
                   max="9000"
                   value={altitude}
-                  onChange={(e) => setAltitude(parseInt(e.target.value))}
+                  onChange={(e) => setAltitude(parseInt(e.target.value, 10))}
                   className="altitude-slider w-full accent-alpenglow-rose bg-white/10 rounded-lg appearance-none h-2 sm:h-1.5 cursor-pointer touch-pan-y"
                 />
                 <div className="flex sm:hidden items-center justify-between text-[10px] font-sans tracking-wider text-ice/45">
@@ -271,7 +474,9 @@ export default function HeightComparisonTool({
           {/* Compare dropdowns */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-8">
             <div className="space-y-2">
-              <label htmlFor="compare-peak-a" className="text-[10px] font-sans tracking-widest text-ice/40 uppercase">Compare Peak A</label>
+              <label htmlFor="compare-peak-a" className="text-[10px] font-sans tracking-widest text-glacier-bright/80 uppercase">
+                Compare Peak A
+              </label>
               <select
                 id="compare-peak-a"
                 value={compareA}
@@ -279,20 +484,26 @@ export default function HeightComparisonTool({
                 className="w-full bg-night-surface border border-white/10 rounded px-4 py-3 text-base sm:text-sm font-sans text-ice focus:outline-none focus:border-glacier-bright"
               >
                 {peaks.map((p) => (
-                  <option key={p.id} value={p.id}>{p.name} ({p.heightMeters}m)</option>
+                  <option key={p.id} value={p.id} className="bg-night-surface text-ice">
+                    {p.name} ({p.heightMeters.toLocaleString()}m)
+                  </option>
                 ))}
               </select>
             </div>
             <div className="space-y-2">
-              <label htmlFor="compare-peak-b" className="text-[10px] font-sans tracking-widest text-ice/40 uppercase">Compare Peak B</label>
+              <label htmlFor="compare-peak-b" className="text-[10px] font-sans tracking-widest text-alpenglow-amber/80 uppercase">
+                Compare Peak B
+              </label>
               <select
                 id="compare-peak-b"
                 value={compareB}
                 onChange={(e) => setCompareB(e.target.value)}
-                className="w-full bg-night-surface border border-white/10 rounded px-4 py-3 text-base sm:text-sm font-sans text-ice focus:outline-none focus:border-glacier-bright"
+                className="w-full bg-night-surface border border-white/10 rounded px-4 py-3 text-base sm:text-sm font-sans text-ice focus:outline-none focus:border-alpenglow-amber"
               >
                 {peaks.map((p) => (
-                  <option key={p.id} value={p.id}>{p.name} ({p.heightMeters}m)</option>
+                  <option key={p.id} value={p.id} className="bg-night-surface text-ice">
+                    {p.name} ({p.heightMeters.toLocaleString()}m)
+                  </option>
                 ))}
               </select>
             </div>
@@ -302,27 +513,39 @@ export default function HeightComparisonTool({
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 pt-2 sm:pt-4">
             
             {/* Height Card */}
-            <div className="glass-panel p-5 sm:p-6 rounded flex flex-col justify-between gap-3 min-h-[140px] md:h-40">
+            <div className="glass-panel p-5 sm:p-6 rounded flex flex-col justify-between gap-3 min-h-[150px] md:min-h-[168px]">
               <span className="text-[9px] font-sans tracking-widest text-ice/30 uppercase">ELEVATION DELTA</span>
-              <div className="flex items-baseline justify-between">
-                <span className="text-3xl font-bebas text-ice">{peakA.heightMeters}m</span>
-                <span className="text-xs text-ice/40 font-light">vs</span>
-                <span className="text-3xl font-bebas text-ice">{peakB.heightMeters}m</span>
+              <div className="flex items-end justify-between gap-2">
+                <div className="min-w-0">
+                  <span className="block text-[10px] font-sans text-glacier-bright/80 truncate">{peakA.name}</span>
+                  <span className="text-3xl font-bebas text-ice">{peakA.heightMeters.toLocaleString()}m</span>
+                </div>
+                <span className="text-xs text-ice/40 font-light pb-1 shrink-0">vs</span>
+                <div className="text-right min-w-0">
+                  <span className="block text-[10px] font-sans text-alpenglow-amber/80 truncate">{peakB.name}</span>
+                  <span className="text-3xl font-bebas text-ice">{peakB.heightMeters.toLocaleString()}m</span>
+                </div>
               </div>
               <p className="text-xs text-glacier-bright leading-relaxed font-sans font-light">
                 {heightDiff === 0 
                   ? "Both peaks share the exact same height metric." 
-                  : `${tallerPeakName} is ${heightDiff} meters taller.`}
+                  : `${tallerPeakName} is ${heightDiff.toLocaleString()} meters taller.`}
               </p>
             </div>
 
             {/* Danger Card */}
-            <div className="glass-panel p-5 sm:p-6 rounded flex flex-col justify-between gap-3 min-h-[140px] md:h-40">
+            <div className="glass-panel p-5 sm:p-6 rounded flex flex-col justify-between gap-3 min-h-[150px] md:min-h-[168px]">
               <span className="text-[9px] font-sans tracking-widest text-ice/30 uppercase">FATALITY EXPOSURE</span>
-              <div className="flex items-baseline justify-between">
-                <span className="text-3xl font-bebas text-risk">{peakA.fatalityRatePercent}%</span>
-                <span className="text-xs text-ice/40 font-light">vs</span>
-                <span className="text-3xl font-bebas text-risk">{peakB.fatalityRatePercent}%</span>
+              <div className="flex items-end justify-between gap-2">
+                <div className="min-w-0">
+                  <span className="block text-[10px] font-sans text-glacier-bright/80 truncate">{peakA.name}</span>
+                  <span className="text-3xl font-bebas text-risk">{peakA.fatalityRatePercent}%</span>
+                </div>
+                <span className="text-xs text-ice/40 font-light pb-1 shrink-0">vs</span>
+                <div className="text-right min-w-0">
+                  <span className="block text-[10px] font-sans text-alpenglow-amber/80 truncate">{peakB.name}</span>
+                  <span className="text-3xl font-bebas text-risk">{peakB.fatalityRatePercent}%</span>
+                </div>
               </div>
               <p className="text-xs text-risk leading-relaxed font-sans font-light">
                 {fatalityDiff === 0
@@ -332,12 +555,18 @@ export default function HeightComparisonTool({
             </div>
 
             {/* History Card */}
-            <div className="glass-panel p-5 sm:p-6 rounded flex flex-col justify-between gap-3 min-h-[140px] md:h-40">
+            <div className="glass-panel p-5 sm:p-6 rounded flex flex-col justify-between gap-3 min-h-[150px] md:min-h-[168px]">
               <span className="text-[9px] font-sans tracking-widest text-ice/30 uppercase">ASCENT EPOCH GAP</span>
-              <div className="flex items-baseline justify-between">
-                <span className="text-3xl font-bebas text-alpenglow-amber">{peakA.firstAscent.year}</span>
-                <span className="text-xs text-ice/40 font-light">vs</span>
-                <span className="text-3xl font-bebas text-alpenglow-amber">{peakB.firstAscent.year}</span>
+              <div className="flex items-end justify-between gap-2">
+                <div className="min-w-0">
+                  <span className="block text-[10px] font-sans text-glacier-bright/80 truncate">{peakA.name}</span>
+                  <span className="text-3xl font-bebas text-alpenglow-amber">{peakA.firstAscent.year}</span>
+                </div>
+                <span className="text-xs text-ice/40 font-light pb-1 shrink-0">vs</span>
+                <div className="text-right min-w-0">
+                  <span className="block text-[10px] font-sans text-alpenglow-amber/80 truncate">{peakB.name}</span>
+                  <span className="text-3xl font-bebas text-alpenglow-amber">{peakB.firstAscent.year}</span>
+                </div>
               </div>
               <p className="text-xs text-alpenglow-amber leading-relaxed font-sans font-light">
                 {ascentDiff === 0
