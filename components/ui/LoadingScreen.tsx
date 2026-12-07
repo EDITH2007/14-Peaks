@@ -80,7 +80,7 @@ export default function LoadingScreen() {
               transition={{ delay: 0.35, duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
               className="mt-6 font-bebas text-3xl tracking-[0.25em] text-ice text-center uppercase"
             >
-              Summit Atlas
+              14 Peaks
             </motion.h1>
 
             <motion.div

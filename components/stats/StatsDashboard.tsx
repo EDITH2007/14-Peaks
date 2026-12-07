@@ -114,6 +114,21 @@ export default function StatsDashboard() {
             </motion.div>
           ))}
         </motion.div>
+
+        {/* Nims Dai Editorial Quote Interlude */}
+        <motion.blockquote
+          initial={{ opacity: 0, y: 16 }}
+          animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+          transition={{ duration: 0.8, delay: 0.45 }}
+          className="mt-12 md:mt-16 pt-8 border-t border-white/5 flex flex-col items-center text-center space-y-2.5 max-w-2xl mx-auto"
+        >
+          <p className="text-sm sm:text-base text-ice/75 italic font-sans font-light leading-relaxed">
+            &ldquo;On the summit, your soul becomes part of the mountain. It makes you feel alive.&rdquo;
+          </p>
+          <footer className="text-[10px] font-sans tracking-[0.25em] text-glacier-bright/80 uppercase">
+            — Nirmal &ldquo;Nimsdai&rdquo; Purja
+          </footer>
+        </motion.blockquote>
       </div>
     </section>
   );

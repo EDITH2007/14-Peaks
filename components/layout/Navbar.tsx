@@ -114,7 +114,7 @@ export default function Navbar() {
               }}
             />
             <span className="font-bebas text-xl sm:text-2xl tracking-[0.15em] text-transparent bg-clip-text bg-gradient-to-r from-ice to-white group-hover:text-alpenglow-rose transition-colors duration-300">
-              SUMMIT ATLAS
+              14 PEAKS
             </span>
           </button>
 

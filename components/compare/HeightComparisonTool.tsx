@@ -102,16 +102,27 @@ export default function HeightComparisonTool({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
         
         {/* Section Header */}
-        <div className="space-y-3 sm:space-y-4 mb-10 md:mb-16">
-          <p className="text-xs font-sans tracking-[0.25em] sm:tracking-[0.4em] text-glacier-bright uppercase font-medium">
-            METRIC ENGINE
-          </p>
-          <h2 className="font-bebas text-4xl md:text-6xl tracking-wider text-ice uppercase">
-            Height &amp; Stats Comparison
-          </h2>
-          <p className="text-sm text-ice/50 font-sans max-w-xl font-light">
-            Drag the slider to adjust the altitude marker and see what objects, layers, or limits operate at that altitude. Tap any peak bar to load it into the comparator.
-          </p>
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 md:mb-16">
+          <div className="space-y-3 sm:space-y-4">
+            <p className="text-xs font-sans tracking-[0.25em] sm:tracking-[0.4em] text-glacier-bright uppercase font-medium">
+              METRIC ENGINE
+            </p>
+            <h2 className="font-bebas text-4xl md:text-6xl tracking-wider text-ice uppercase">
+              Height &amp; Stats Comparison
+            </h2>
+            <p className="text-sm text-ice/50 font-sans max-w-xl font-light">
+              Drag the slider to adjust the altitude marker and see what objects, layers, or limits operate at that altitude. Tap any peak bar to load it into the comparator.
+            </p>
+          </div>
+
+          <blockquote className="lg:max-w-md pl-4 border-l-2 border-alpenglow-rose/60 space-y-1.5 py-1">
+            <p className="text-xs sm:text-sm text-ice/75 italic font-sans font-light leading-relaxed">
+              &ldquo;The mountain doesn&apos;t say you are black, you are white, you are weak, you are strong. It&apos;s one rule for everybody. If you give up, you die.&rdquo;
+            </p>
+            <footer className="text-[10px] font-sans tracking-[0.2em] text-alpenglow-rose/90 uppercase">
+              — Nirmal &ldquo;Nimsdai&rdquo; Purja · On the Death Zone
+            </footer>
+          </blockquote>
         </div>
 
         {/* 1. Bar Chart and Slider Layer */}

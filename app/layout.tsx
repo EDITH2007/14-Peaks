@@ -34,11 +34,11 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Summit Atlas — Interactive World's Highest Peaks Experience",
+  title: "14 Peaks — Interactive World's Highest Peaks Experience",
   description: "An editorial portfolio showcase of the Earth's fourteen independent mountain summits exceeding 8,000 meters. Explore heights, historical timelines, and interactive 3D terrain.",
   keywords: ["mountain climbing", "8000ers", "Mount Everest", "K2", "mountaineering history", "Karakoram", "Himalayas"],
   openGraph: {
-    title: "Summit Atlas — Interactive World's Highest Peaks Experience",
+    title: "14 Peaks — Interactive World's Highest Peaks Experience",
     description: "An editorial portfolio showcase of the Earth's fourteen independent mountain summits exceeding 8,000 meters.",
     type: "website",
   },

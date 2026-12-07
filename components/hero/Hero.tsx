@@ -375,6 +375,19 @@ export default function Hero() {
           >
             A visual documentation of the Earth&apos;s fourteen independent summits exceeding 8,000 meters. Explore the raw beauty, history, and hazards of climbing in the dead zone.
           </motion.p>
+
+          {/* Nims Dai Tribute Epigraph */}
+          <motion.blockquote
+            variants={textRow}
+            className="max-w-lg pl-3.5 sm:pl-4 border-l-2 border-alpenglow-amber/60 pt-0.5 space-y-1"
+          >
+            <p className="text-xs sm:text-sm text-ice/80 italic font-sans font-light leading-relaxed">
+              &ldquo;I was told that my plan was impossible. So I decided to name it Project Possible.&rdquo;
+            </p>
+            <footer className="text-[10px] font-sans tracking-[0.2em] text-alpenglow-amber/85 uppercase">
+              — Nirmal &ldquo;Nimsdai&rdquo; Purja · 14 Peaks
+            </footer>
+          </motion.blockquote>
         </motion.div>
       </div>
 

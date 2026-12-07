@@ -176,6 +176,36 @@ export default function AscentTimeline() {
 
         </div>
 
+        {/* 2019 Project Possible Epilogue Tribute */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-40px" }}
+          transition={{ duration: 0.85, ease: EASE_CINEMATIC }}
+          className="max-w-3xl mx-auto mt-14 sm:mt-20"
+        >
+          <div className="glass-panel p-6 sm:p-8 md:p-10 rounded-lg relative overflow-hidden text-center space-y-4 border-alpenglow-amber/20">
+            <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-alpenglow-amber/50 to-transparent" />
+            <p className="text-[10px] font-sans tracking-[0.3em] text-alpenglow-rose uppercase font-medium">
+              2019 · PROJECT POSSIBLE · TRIBUTE TO NIMS DAI
+            </p>
+            <h3 className="font-bebas text-3xl md:text-4xl tracking-wider text-ice uppercase">
+              All 14 Peaks in 6 Months &amp; 6 Days
+            </h3>
+            <p className="text-xs sm:text-sm text-ice/60 font-sans font-light leading-relaxed max-w-xl mx-auto">
+              What took pioneers fourteen years across separate expeditions, Nirmal &ldquo;Nimsdai&rdquo; Purja and his Nepali team conquered in 189 days—redefining human possibility in the death zone.
+            </p>
+            <blockquote className="pt-3 border-t border-white/5 space-y-1.5">
+              <p className="font-bebas text-2xl sm:text-3xl tracking-wider text-alpenglow-amber">
+                &ldquo;Giving up is not in the blood, sir.&rdquo;
+              </p>
+              <footer className="text-[10px] font-sans tracking-[0.25em] text-glacier-bright uppercase">
+                — Nirmal &ldquo;Nimsdai&rdquo; Purja · 14 Peaks: Nothing Is Impossible
+              </footer>
+            </blockquote>
+          </div>
+        </motion.div>
+
       </div>
     </section>
   );

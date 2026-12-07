@@ -32,11 +32,17 @@ export default function Footer() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12 items-center relative z-10">
         {/* Quote Block */}
-        <div className="md:col-span-2 space-y-4">
-          <p className="font-bebas text-lg tracking-widest text-alpenglow-amber">
-            &ldquo;Because it&apos;s there.&rdquo;
-          </p>
-          <p className="text-sm text-ice/50 max-w-lg leading-relaxed font-sans font-light italic">
+        <div className="md:col-span-2 space-y-5">
+          <div className="space-y-1.5">
+            <p className="font-bebas text-lg tracking-widest text-alpenglow-amber">
+              &ldquo;Don&apos;t be afraid to dream big. It doesn&apos;t matter where you come from.&rdquo;
+            </p>
+            <span className="block text-xs text-alpenglow-rose uppercase tracking-widest font-sans">
+              — Nirmal &ldquo;Nimsdai&rdquo; Purja · 14 Peaks: Nothing Is Impossible
+            </span>
+          </div>
+
+          <p className="text-sm text-ice/50 max-w-lg leading-relaxed font-sans font-light italic pt-3 border-t border-white/5">
             &ldquo;The mountains are not stadiums where I satisfy my ambition to achieve, they are the cathedrals where I practice my religion.&rdquo;
             <span className="block mt-2 not-italic font-normal text-xs text-glacier-bright uppercase tracking-widest">
               — Reinhold Messner
@@ -48,11 +54,11 @@ export default function Footer() {
         <div className="flex flex-col md:items-end space-y-6">
           <div className="flex items-center space-x-3 text-ice">
             <Compass className="w-5 h-5 text-alpenglow-rose" />
-            <span className="font-bebas text-xl tracking-[0.2em]">SUMMIT ATLAS</span>
+            <span className="font-bebas text-xl tracking-[0.2em]">14 PEAKS</span>
           </div>
 
-          <p className="text-xs text-ice/30 font-sans tracking-wider md:text-right">
-            Interactive World&apos;s Highest Peaks Experience. Built with Next.js, Framer Motion, and Three.js.
+          <p className="text-xs text-ice/35 font-sans tracking-wider md:text-right">
+            A tribute inspired by Netflix&apos;s <span className="text-ice/60">14 Peaks: Nothing Is Impossible</span>. Built with Next.js, Framer Motion, and Three.js.
           </p>
 
           <button
@@ -66,7 +72,7 @@ export default function Footer() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 mt-12 md:mt-16 pt-6 sm:pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center text-center md:text-left gap-3 text-[10px] text-ice/30 tracking-widest font-sans uppercase">
-        <p>© 2026 Summit Atlas. All peak data sourced from historical expedition archives.</p>
+        <p>© 2026 14 Peaks. All peak data sourced from historical expedition archives.</p>
         <p className="text-ice/45">
           Made by <span className="text-alpenglow-amber font-semibold">SOMENDRA NARAYAN KUSHWAHA</span>
         </p>
